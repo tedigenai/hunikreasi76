@@ -1,15 +1,28 @@
-import React from "react";
-import { Link } from "react-router-dom";
+import React, { useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { showSuccess, showError } from "@/utils/toast"; // Import toast utilities
 
 const Login = () => {
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const navigate = useNavigate();
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    // Implement login logic here
-    console.log("Login submitted");
+    // --- LOGIKA OTENTIKASI SEMENTARA ---
+    // Dalam aplikasi produksi, ini harus diganti dengan panggilan API ke backend
+    // atau layanan otentikasi seperti Supabase.
+    if (email === "admin@hunikreasi.com" && password === "password123") {
+      showSuccess("Login berhasil! Selamat datang, Super Admin.");
+      navigate("/admin-dashboard"); // Arahkan ke dashboard admin
+    } else {
+      showError("Email atau kata sandi salah. Silakan coba lagi.");
+    }
+    // --- AKHIR LOGIKA OTENTIKASI SEMENTARA ---
   };
 
   return (
@@ -31,6 +44,8 @@ const Login = () => {
                 placeholder="m@example.com"
                 required
                 className="rounded-md"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
               />
             </div>
             <div className="grid gap-2">
@@ -45,6 +60,8 @@ const Login = () => {
                 type="password"
                 required
                 className="rounded-md"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
               />
             </div>
             <Button type="submit" className="w-full rounded-lg py-3 text-lg">
