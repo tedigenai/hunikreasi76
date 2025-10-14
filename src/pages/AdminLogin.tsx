@@ -15,6 +15,7 @@ const AdminLogin = () => {
     e.preventDefault();
     // --- LOGIKA OTENTIKASI SEMENTARA UNTUK SUPER ADMIN ---
     if (email === "admin@hunikreasi.com" && password === "password123") {
+      localStorage.setItem("isLoggedIn", "true"); // Set login status
       showSuccess("Login berhasil! Selamat datang, Super Admin.");
       navigate("/admin-dashboard");
     } else {

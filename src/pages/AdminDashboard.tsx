@@ -10,7 +10,7 @@ const AdminDashboard = () => {
   const navigate = useNavigate();
 
   const handleLogout = () => {
-    // Implement logout logic here (e.g., clear session, token)
+    localStorage.removeItem("isLoggedIn"); // Clear login status
     showSuccess("Anda telah logout.");
     navigate("/login"); // Mengarahkan ke UserLogin setelah logout
   };

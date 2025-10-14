@@ -14,9 +14,8 @@ const UserLogin = () => {
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     // --- LOGIKA OTENTIKASI SEMENTARA UNTUK PENGGUNA BIASA ---
-    // Dalam aplikasi produksi, ini harus diganti dengan panggilan API ke backend
-    // atau layanan otentikasi seperti Supabase.
     if (email === "user@example.com" && password === "password") {
+      localStorage.setItem("isLoggedIn", "true"); // Set login status
       showSuccess("Login berhasil! Selamat datang, Pengguna.");
       navigate("/"); // Arahkan ke beranda atau dashboard pengguna
     } else {
