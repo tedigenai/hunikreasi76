@@ -8,13 +8,18 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { showSuccess, showError } from "@/utils/toast";
+import { showSuccess, showError, showLoading, dismissToast } from "@/utils/toast";
 import { ProductService } from "@/types";
+import { supabase } from "@/integrations/supabase/client";
+import { Trash2 } from "lucide-react";
 
 const LOCAL_STORAGE_KEY = "huni_kreasi_products_services";
 
 const ProductServiceManagement = () => {
   const [productsServices, setProductsServices] = useState<ProductService[]>([]);
+  const [imageFile, setImageFile] = useState<File | null>(null);
+  const [videoFile, setVideoFile] = useState<File | null>(null);
+  
   const [formState, setFormState] = useState<ProductService>({
     id: "",
     title: "",
@@ -41,33 +46,109 @@ const ProductServiceManagement = () => {
     setFormState((prev) => ({ ...prev, [id]: value }));
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>, type: 'image' | 'video') => {
+    const file = e.target.files?.[0] || null;
+    if (type === 'image') {
+      setImageFile(file);
+    } else {
+      setVideoFile(file);
+    }
+  };
+
+  const uploadFile = async (file: File, path: string): Promise<string | null> => {
+    if (!file) return null;
+
+    const fileExt = file.name.split('.').pop();
+    const fileName = `${path}/${crypto.randomUUID()}.${fileExt}`;
+
+    const { data, error } = await supabase.storage
+      .from('product_media')
+      .upload(fileName, file, {
+        cacheControl: '3600',
+        upsert: false,
+      });
+
+    if (error) {
+      console.error("Upload error:", error);
+      showError(`Gagal mengunggah file: ${error.message}`);
+      return null;
+    }
+
+    const { data: publicUrlData } = supabase.storage
+      .from('product_media')
+      .getPublicUrl(data.path);
+
+    return publicUrlData.publicUrl;
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!formState.title || !formState.description || !formState.price) {
       showError("Judul, deskripsi, dan harga tidak boleh kosong.");
       return;
     }
 
-    if (isEditing) {
-      setProductsServices((prev) =>
-        prev.map((item) => (item.id === formState.id ? formState : item))
-      );
-      showSuccess("Produk/jasa berhasil diperbarui!");
-    } else {
-      const newItem = { ...formState, id: crypto.randomUUID() };
-      setProductsServices((prev) => [...prev, newItem]);
-      showSuccess("Produk/jasa berhasil ditambahkan!");
+    if (!isEditing && !imageFile && !videoFile) {
+        showError("Harap unggah setidaknya satu Gambar atau Video baru.");
+        return;
     }
-    resetForm();
+
+    const loadingToastId = showLoading(isEditing ? "Memperbarui produk/jasa..." : "Menambahkan produk/jasa...");
+
+    let newImageUrl = formState.imageUrl;
+    let newVideoUrl = formState.videoUrl;
+
+    try {
+        // 1. Handle Image Upload
+        if (imageFile) {
+            newImageUrl = await uploadFile(imageFile, 'images');
+            if (!newImageUrl) throw new Error("Gagal mengunggah gambar.");
+        }
+
+        // 2. Handle Video Upload
+        if (videoFile) {
+            newVideoUrl = await uploadFile(videoFile, 'videos');
+            if (!newVideoUrl) throw new Error("Gagal mengunggah video.");
+        }
+
+        const updatedFormState = {
+            ...formState,
+            imageUrl: newImageUrl || undefined,
+            videoUrl: newVideoUrl || undefined,
+        };
+
+        if (isEditing) {
+            setProductsServices((prev) =>
+                prev.map((item) => (item.id === formState.id ? updatedFormState : item))
+            );
+            showSuccess("Produk/jasa berhasil diperbarui!");
+        } else {
+            const newItem = { ...updatedFormState, id: crypto.randomUUID() };
+            setProductsServices((prev) => [...prev, newItem]);
+            showSuccess("Produk/jasa berhasil ditambahkan!");
+        }
+        resetForm();
+
+    } catch (error) {
+        console.error(error);
+        showError("Terjadi kesalahan saat menyimpan data.");
+    } finally {
+        dismissToast(loadingToastId);
+    }
   };
 
   const handleEdit = (item: ProductService) => {
     setFormState(item);
     setIsEditing(true);
+    setImageFile(null); // Clear file inputs on edit
+    setVideoFile(null);
   };
 
   const handleDelete = (id: string) => {
     if (window.confirm("Apakah Anda yakin ingin menghapus produk/jasa ini?")) {
+      // NOTE: Deleting files from Supabase Storage upon item deletion is complex
+      // and requires server-side logic (Edge Functions) or Service Role access.
+      // For this client-side implementation, we only remove the metadata from localStorage.
       setProductsServices((prev) => prev.filter((item) => item.id !== id));
       showSuccess("Produk/jasa berhasil dihapus.");
       resetForm();
@@ -84,6 +165,8 @@ const ProductServiceManagement = () => {
       videoUrl: "",
     });
     setIsEditing(false);
+    setImageFile(null);
+    setVideoFile(null);
   };
 
   return (
@@ -111,14 +194,41 @@ const ProductServiceManagement = () => {
                 <Label htmlFor="price">Harga (contoh: Rp 1.500.000)</Label>
                 <Input id="price" value={formState.price} onChange={handleChange} required />
               </div>
+              
+              {/* Image Upload Field */}
               <div className="grid gap-2">
-                <Label htmlFor="imageUrl">URL Gambar (opsional)</Label>
-                <Input id="imageUrl" value={formState.imageUrl} onChange={handleChange} placeholder="https://example.com/image.jpg" />
+                <Label htmlFor="imageFile">Unggah Gambar {isEditing && formState.imageUrl && "(Ganti Gambar)"}</Label>
+                <Input 
+                  id="imageFile" 
+                  type="file" 
+                  accept="image/*" 
+                  onChange={(e) => handleFileChange(e, 'image')} 
+                />
+                {isEditing && formState.imageUrl && !imageFile && (
+                    <div className="flex items-center space-x-2 text-sm text-muted-foreground">
+                        <img src={formState.imageUrl} alt="Current" className="h-12 w-12 object-cover rounded-md border" />
+                        <span>Gambar saat ini akan dipertahankan.</span>
+                    </div>
+                )}
               </div>
+
+              {/* Video Upload Field */}
               <div className="grid gap-2">
-                <Label htmlFor="videoUrl">URL Video (opsional)</Label>
-                <Input id="videoUrl" value={formState.videoUrl} onChange={handleChange} placeholder="https://example.com/video.mp4" />
+                <Label htmlFor="videoFile">Unggah Video {isEditing && formState.videoUrl && "(Ganti Video)"}</Label>
+                <Input 
+                  id="videoFile" 
+                  type="file" 
+                  accept="video/*" 
+                  onChange={(e) => handleFileChange(e, 'video')} 
+                />
+                {isEditing && formState.videoUrl && !videoFile && (
+                    <div className="flex items-center space-x-2 text-sm text-muted-foreground">
+                        <video src={formState.videoUrl} controls className="h-12 w-20 object-cover rounded-md border" />
+                        <span>Video saat ini akan dipertahankan.</span>
+                    </div>
+                )}
               </div>
+
               <div className="flex gap-4">
                 <Button type="submit" className="rounded-lg px-6 py-3 text-lg">
                   {isEditing ? "Perbarui Produk/Jasa" : "Tambah Produk/Jasa"}
@@ -141,8 +251,7 @@ const ProductServiceManagement = () => {
                     <TableRow>
                       <TableHead>Judul</TableHead>
                       <TableHead>Harga</TableHead>
-                      <TableHead>Gambar</TableHead>
-                      <TableHead>Video</TableHead>
+                      <TableHead>Media</TableHead>
                       <TableHead className="text-right">Aksi</TableHead>
                     </TableRow>
                   </TableHeader>
@@ -152,21 +261,22 @@ const ProductServiceManagement = () => {
                         <TableCell className="font-medium">{item.title}</TableCell>
                         <TableCell>{item.price}</TableCell>
                         <TableCell>
-                          {item.imageUrl && (
-                            <img src={item.imageUrl} alt={item.title} className="h-12 w-12 object-cover rounded-md" />
-                          )}
-                        </TableCell>
-                        <TableCell>
-                          {item.videoUrl && (
-                            <video src={item.videoUrl} controls className="h-12 w-20 object-cover rounded-md" />
-                          )}
+                          <div className="flex space-x-2">
+                            {item.imageUrl && (
+                              <img src={item.imageUrl} alt={item.title} className="h-12 w-12 object-cover rounded-md border" />
+                            )}
+                            {item.videoUrl && (
+                              <video src={item.videoUrl} controls className="h-12 w-20 object-cover rounded-md border" />
+                            )}
+                            {!item.imageUrl && !item.videoUrl && <span>Tidak ada media</span>}
+                          </div>
                         </TableCell>
                         <TableCell className="text-right">
                           <Button variant="outline" size="sm" onClick={() => handleEdit(item)} className="mr-2">
                             Edit
                           </Button>
                           <Button variant="destructive" size="sm" onClick={() => handleDelete(item.id)}>
-                            Hapus
+                            <Trash2 className="h-4 w-4" />
                           </Button>
                         </TableCell>
                       </TableRow>
