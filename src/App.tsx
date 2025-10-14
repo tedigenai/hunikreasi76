@@ -7,9 +7,10 @@ import Index from "./pages/Index";
 import NotFound from "./pages/NotFound";
 import Login from "./pages/Login";
 import ForgotPassword from "./pages/ForgotPassword";
-import AdminDashboard from "./pages/AdminDashboard"; // Import AdminDashboard
-import Header from "./components/layout/Header";
-import Footer from "./components/layout/Footer";
+import AdminDashboard from "./pages/AdminDashboard";
+import UserManagement from "./pages/admin/UserManagement"; // Import UserManagement
+import PartnerManagement from "./pages/admin/PartnerManagement"; // Import PartnerManagement
+import TransactionManagement from "./pages/admin/TransactionManagement"; // Import TransactionManagement
 
 const queryClient = new QueryClient();
 
@@ -23,7 +24,10 @@ const App = () => (
           <Route path="/" element={<Index />} />
           <Route path="/login" element={<Login />} />
           <Route path="/forgot-password" element={<ForgotPassword />} />
-          <Route path="/admin-dashboard" element={<AdminDashboard />} /> {/* Rute baru untuk Admin Dashboard */}
+          <Route path="/admin-dashboard" element={<AdminDashboard />} />
+          <Route path="/admin/users" element={<UserManagement />} /> {/* Rute baru */}
+          <Route path="/admin/partners" element={<PartnerManagement />} /> {/* Rute baru */}
+          <Route path="/admin/transactions" element={<TransactionManagement />} /> {/* Rute baru */}
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
           <Route path="*" element={<NotFound />} />
         </Routes>
