@@ -62,11 +62,27 @@ export default {
           border: "hsl(var(--sidebar-border))",
           ring: "hsl(var(--sidebar-ring))",
         },
+        // Custom Huni Kreasi colors
+        "huni-blue-pastel": {
+          DEFAULT: "hsl(210, 60%, 70%)", // Light blue pastel
+          dark: "hsl(210, 60%, 30%)", // Darker for dark mode
+        },
+        "huni-soft-yellow": {
+          DEFAULT: "hsl(45, 100%, 90%)", // Soft yellow accent
+          dark: "hsl(45, 100%, 70%)", // Darker for dark mode
+        },
+        "huni-white": {
+          DEFAULT: "hsl(0, 0%, 100%)", // Pure white
+          dark: "hsl(0, 0%, 5%)", // Near black for dark mode background
+        },
       },
       borderRadius: {
-        lg: "var(--radius)",
-        md: "calc(var(--radius) - 2px)",
-        sm: "calc(var(--radius) - 4px)",
+        lg: "1rem", // More rounded for modern look
+        md: "0.75rem",
+        sm: "0.5rem",
+      },
+      fontFamily: {
+        sans: ["Inter", "Poppins", "sans-serif"], // Prioritize Inter, then Poppins
       },
       keyframes: {
         "accordion-down": {
