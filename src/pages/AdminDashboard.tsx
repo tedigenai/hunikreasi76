@@ -55,6 +55,16 @@ const AdminDashboard = () => {
                   <Link to="/admin/transactions">Kelola Transaksi</Link>
                 </Button>
               </Card>
+              {/* New Card for Product & Service Management */}
+              <Card className="p-4 flex flex-col justify-between">
+                <div>
+                  <CardTitle className="text-xl mb-2">Manajemen Produk & Jasa</CardTitle>
+                  <p className="text-muted-foreground">Tambah, edit, dan hapus produk atau jasa.</p>
+                </div>
+                <Button asChild className="mt-4 rounded-md">
+                  <Link to="/admin/products-services">Kelola Produk & Jasa</Link>
+                </Button>
+              </Card>
             </div>
             <Button onClick={handleLogout} className="mt-6 rounded-lg px-6 py-3 text-lg bg-destructive hover:bg-destructive/90">
               Logout

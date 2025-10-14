@@ -13,13 +13,12 @@ const Header = () => {
   const [isLoggedIn, setIsLoggedIn] = useState(false);
 
   useEffect(() => {
-    // Check login status from localStorage
     const loggedInStatus = localStorage.getItem("isLoggedIn") === "true";
     setIsLoggedIn(loggedInStatus);
-  }, [location.pathname]); // Re-check when the route changes
+  }, [location.pathname]);
 
   const handleLogout = () => {
-    localStorage.removeItem("isLoggedIn"); // Clear login status
+    localStorage.removeItem("isLoggedIn");
     setIsLoggedIn(false);
     showSuccess("Anda telah logout.");
     navigate("/login");
