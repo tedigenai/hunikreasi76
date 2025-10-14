@@ -2,7 +2,6 @@ import React, { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-import { Paintbrush, Home, TreePine, LayoutDashboard, Sparkles } from "lucide-react";
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
 import { ProductService, Service, PageContent } from "@/types";
@@ -38,19 +37,37 @@ const Index = () => {
     <div className="flex min-h-screen flex-col">
       <Header />
       <main className="flex-grow">
-        {/* Hero Section / Banner Promosi (Dynamic Content) */}
-        <section className="relative h-[500px] w-full bg-huni-blue-pastel dark:bg-huni-blue-pastel-dark flex items-center justify-center text-center p-4">
-          <div className="absolute inset-0 bg-gradient-to-r from-huni-blue-pastel/80 to-huni-soft-yellow/30 dark:from-huni-blue-pastel-dark/80 dark:to-huni-soft-yellow-dark/30"></div>
-          <div className="relative z-10 max-w-3xl space-y-6">
-            <h1 className="text-5xl font-extrabold text-huni-white dark:text-foreground leading-tight">
-              {heroTitle}
-            </h1>
-            <p className="text-xl text-huni-white dark:text-muted-foreground">
-              {heroDescription}
-            </p>
-            <Button size="lg" className="rounded-full bg-huni-soft-yellow text-primary hover:bg-huni-soft-yellow/90 dark:bg-huni-soft-yellow-dark dark:text-background dark:hover:bg-huni-soft-yellow-dark/90 px-8 py-6 text-xl font-semibold shadow-lg">
-              Mulai Proyek Anda
-            </Button>
+        {/* Hero Section / Banner Promosi (Dynamic Content + Visual) */}
+        <section className="w-full bg-huni-white dark:bg-background py-16 md:py-24">
+          <div className="container grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
+            {/* Text Content */}
+            <div className="space-y-6 text-center md:text-left">
+              <h1 className="text-5xl font-extrabold text-primary dark:text-foreground leading-tight">
+                {heroTitle}
+              </h1>
+              <p className="text-xl text-muted-foreground">
+                {heroDescription}
+              </p>
+              <Link to="/contact">
+                <Button size="lg" className="rounded-full bg-primary text-primary-foreground hover:bg-primary/90 px-8 py-6 text-xl font-semibold shadow-lg">
+                  Mulai Proyek Anda
+                </Button>
+              </Link>
+            </div>
+
+            {/* Visual Content: Tukang making a house */}
+            <div className="relative h-80 md:h-[450px] w-full overflow-hidden rounded-xl shadow-2xl">
+              {/* Placeholder for the image of the craftsman/house */}
+              <img 
+                src="/placeholder.svg" // Menggunakan placeholder.svg sebagai representasi visual
+                alt="Tukang sedang membuat rumah yang bagus" 
+                className="w-full h-full object-cover transition-transform duration-500 hover:scale-105"
+              />
+              <div className="absolute inset-0 bg-primary/10 dark:bg-primary/20 mix-blend-multiply"></div>
+              <div className="absolute bottom-0 left-0 right-0 p-4 bg-gradient-to-t from-black/60 to-transparent text-white">
+                <p className="text-sm font-medium">Kualitas dan Keahlian Terjamin</p>
+              </div>
+            </div>
           </div>
         </section>
 
