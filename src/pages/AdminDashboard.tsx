@@ -12,7 +12,7 @@ const AdminDashboard = () => {
   const handleLogout = () => {
     // Implement logout logic here (e.g., clear session, token)
     showSuccess("Anda telah logout.");
-    navigate("/login");
+    navigate("/login"); // Mengarahkan ke UserLogin setelah logout
   };
 
   return (

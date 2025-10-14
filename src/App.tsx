@@ -5,12 +5,13 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import Index from "./pages/Index";
 import NotFound from "./pages/NotFound";
-import Login from "./pages/Login";
+import UserLogin from "./pages/UserLogin"; // Import UserLogin
+import AdminLogin from "./pages/AdminLogin"; // Import AdminLogin
 import ForgotPassword from "./pages/ForgotPassword";
 import AdminDashboard from "./pages/AdminDashboard";
-import UserManagement from "./pages/admin/UserManagement"; // Import UserManagement
-import PartnerManagement from "./pages/admin/PartnerManagement"; // Import PartnerManagement
-import TransactionManagement from "./pages/admin/TransactionManagement"; // Import TransactionManagement
+import UserManagement from "./pages/admin/UserManagement";
+import PartnerManagement from "./pages/admin/PartnerManagement";
+import TransactionManagement from "./pages/admin/TransactionManagement";
 
 const queryClient = new QueryClient();
 
@@ -22,12 +23,13 @@ const App = () => (
       <BrowserRouter>
         <Routes>
           <Route path="/" element={<Index />} />
-          <Route path="/login" element={<Login />} />
+          <Route path="/login" element={<UserLogin />} /> {/* Rute untuk login pengguna */}
+          <Route path="/admin-login" element={<AdminLogin />} /> {/* Rute untuk login admin */}
           <Route path="/forgot-password" element={<ForgotPassword />} />
           <Route path="/admin-dashboard" element={<AdminDashboard />} />
-          <Route path="/admin/users" element={<UserManagement />} /> {/* Rute baru */}
-          <Route path="/admin/partners" element={<PartnerManagement />} /> {/* Rute baru */}
-          <Route path="/admin/transactions" element={<TransactionManagement />} /> {/* Rute baru */}
+          <Route path="/admin/users" element={<UserManagement />} />
+          <Route path="/admin/partners" element={<PartnerManagement />} />
+          <Route path="/admin/transactions" element={<TransactionManagement />} />
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
           <Route path="*" element={<NotFound />} />
         </Routes>

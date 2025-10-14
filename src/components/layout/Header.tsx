@@ -22,7 +22,7 @@ const Header = () => {
       <Link to="/contact" className="text-lg font-medium hover:text-primary transition-colors">
         Kontak
       </Link>
-      <Link to="/login">
+      <Link to="/login"> {/* Mengarahkan ke UserLogin */}
         <Button className="rounded-lg px-6 py-3 text-lg">Login</Button>
       </Link>
     </>
