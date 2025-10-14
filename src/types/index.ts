@@ -6,3 +6,19 @@ export interface ProductService {
   imageUrl?: string;
   videoUrl?: string;
 }
+
+export interface Service {
+  id: string;
+  name: string;
+  description: string;
+  icon_name: string; // Lucide icon name (e.g., 'Paintbrush')
+  created_at: string;
+}
+
+export interface PageContent {
+  id: string;
+  slug: 'home' | 'services' | 'contact' | 'portfolio';
+  title: string;
+  content: string; // Main editable text content
+  created_at: string;
+}

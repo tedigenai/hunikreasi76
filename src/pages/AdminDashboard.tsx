@@ -28,6 +28,37 @@ const AdminDashboard = () => {
               Ini adalah dashboard Super Admin Anda. Di sini Anda dapat mengelola seluruh aktivitas aplikasi.
             </p>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+              {/* Content Management */}
+              <Card className="p-4 flex flex-col justify-between">
+                <div>
+                  <CardTitle className="text-xl mb-2">Manajemen Konten Halaman</CardTitle>
+                  <p className="text-muted-foreground">Edit judul dan deskripsi halaman publik (Beranda, Kontak, dll).</p>
+                </div>
+                <Button asChild className="mt-4 rounded-md">
+                  <Link to="/admin/page-content">Kelola Konten</Link>
+                </Button>
+              </Card>
+              {/* Service Management */}
+              <Card className="p-4 flex flex-col justify-between">
+                <div>
+                  <CardTitle className="text-xl mb-2">Manajemen Layanan</CardTitle>
+                  <p className="text-muted-foreground">Tambah, edit, dan hapus kategori layanan.</p>
+                </div>
+                <Button asChild className="mt-4 rounded-md">
+                  <Link to="/admin/services">Kelola Layanan</Link>
+                </Button>
+              </Card>
+              {/* Product/Service Management (Existing) */}
+              <Card className="p-4 flex flex-col justify-between">
+                <div>
+                  <CardTitle className="text-xl mb-2">Manajemen Produk & Jasa</CardTitle>
+                  <p className="text-muted-foreground">Tambah, edit, dan hapus produk atau jasa.</p>
+                </div>
+                <Button asChild className="mt-4 rounded-md">
+                  <Link to="/admin/products-services">Kelola Produk & Jasa</Link>
+                </Button>
+              </Card>
+              {/* User Management (Existing) */}
               <Card className="p-4 flex flex-col justify-between">
                 <div>
                   <CardTitle className="text-xl mb-2">Manajemen Pengguna</CardTitle>
@@ -37,6 +68,7 @@ const AdminDashboard = () => {
                   <Link to="/admin/users">Kelola Pengguna</Link>
                 </Button>
               </Card>
+              {/* Partner Management (Existing) */}
               <Card className="p-4 flex flex-col justify-between">
                 <div>
                   <CardTitle className="text-xl mb-2">Manajemen Mitra</CardTitle>
@@ -46,6 +78,7 @@ const AdminDashboard = () => {
                   <Link to="/admin/partners">Kelola Mitra</Link>
                 </Button>
               </Card>
+              {/* Transaction Management (Existing) */}
               <Card className="p-4 flex flex-col justify-between">
                 <div>
                   <CardTitle className="text-xl mb-2">Manajemen Transaksi</CardTitle>
@@ -53,16 +86,6 @@ const AdminDashboard = () => {
                 </div>
                 <Button asChild className="mt-4 rounded-md">
                   <Link to="/admin/transactions">Kelola Transaksi</Link>
-                </Button>
-              </Card>
-              {/* New Card for Product & Service Management */}
-              <Card className="p-4 flex flex-col justify-between">
-                <div>
-                  <CardTitle className="text-xl mb-2">Manajemen Produk & Jasa</CardTitle>
-                  <p className="text-muted-foreground">Tambah, edit, dan hapus produk atau jasa.</p>
-                </div>
-                <Button asChild className="mt-4 rounded-md">
-                  <Link to="/admin/products-services">Kelola Produk & Jasa</Link>
                 </Button>
               </Card>
             </div>

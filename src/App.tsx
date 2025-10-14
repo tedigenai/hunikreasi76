@@ -12,8 +12,12 @@ import AdminDashboard from "./pages/AdminDashboard";
 import UserManagement from "./pages/admin/UserManagement";
 import PartnerManagement from "./pages/admin/PartnerManagement";
 import TransactionManagement from "./pages/admin/TransactionManagement";
-import ProductServiceManagement from "./pages/admin/ProductServiceManagement"; // Import new admin page
-import Portfolio from "./pages/Portfolio"; // Import new portfolio page
+import ProductServiceManagement from "./pages/admin/ProductServiceManagement";
+import ServiceManagement from "./pages/admin/ServiceManagement"; // New admin page
+import PageContentManagement from "./pages/admin/PageContentManagement"; // New admin page
+import Portfolio from "./pages/Portfolio";
+import Services from "./pages/Services"; // New public page
+import Contact from "./pages/Contact"; // New public page
 
 const queryClient = new QueryClient();
 
@@ -32,8 +36,12 @@ const App = () => (
           <Route path="/admin/users" element={<UserManagement />} />
           <Route path="/admin/partners" element={<PartnerManagement />} />
           <Route path="/admin/transactions" element={<TransactionManagement />} />
-          <Route path="/admin/products-services" element={<ProductServiceManagement />} /> {/* New admin route */}
-          <Route path="/portfolio" element={<Portfolio />} /> {/* New public route */}
+          <Route path="/admin/products-services" element={<ProductServiceManagement />} />
+          <Route path="/admin/services" element={<ServiceManagement />} /> {/* New admin route */}
+          <Route path="/admin/page-content" element={<PageContentManagement />} /> {/* New admin route */}
+          <Route path="/portfolio" element={<Portfolio />} />
+          <Route path="/services" element={<Services />} /> {/* New public route */}
+          <Route path="/contact" element={<Contact />} /> {/* New public route */}
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
           <Route path="*" element={<NotFound />} />
         </Routes>
