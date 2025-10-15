@@ -41,24 +41,12 @@ export interface AppSetting {
 }
 
 export interface NavigationLink {
-  id: string;
+  id: string: string;
   label: string;
   path: string;
   position: 'header' | 'footer';
   order_index: number;
   is_visible: boolean;
-  created_at: string;
-}
-
-export interface DashboardModule {
-  id: string;
-  title: string;
-  description: string;
-  link: string;
-  icon_name: string;
-  is_visible_for_admin: boolean;
-  is_super_admin_only: boolean;
-  order_index: number;
   created_at: string;
 }
 

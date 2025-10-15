@@ -17,7 +17,6 @@ import PageContentManagement from "./pages/admin/PageContentManagement";
 import OfficeLocationManagement from "./pages/admin/OfficeLocationManagement";
 import GlobalSettingsManagement from "./pages/admin/GlobalSettingsManagement";
 import NavigationManagement from "./pages/admin/NavigationManagement";
-import DashboardManagement from "./pages/admin/DashboardManagement"; // Import the new page
 import Portfolio from "./pages/Portfolio";
 import Services from "./pages/Services";
 import Contact from "./pages/Contact";
@@ -46,7 +45,6 @@ const App = () => (
             <Route path="/admin/office-location" element={<OfficeLocationManagement />} />
             <Route path="/admin/global-settings" element={<GlobalSettingsManagement />} />
             <Route path="/admin/navigation" element={<NavigationManagement />} />
-            <Route path="/admin/dashboard-management" element={<DashboardManagement />} /> {/* Add the new route */}
             <Route path="/portfolio" element={<Portfolio />} />
             <Route path="/services" element={<Services />} />
             <Route path="/contact" element={<Contact />} />

@@ -73,10 +73,7 @@ const GlobalSettingsManagement = () => {
       }
 
       for (const update of updates) {
-        // Ensure we only update keys that belong in app_settings
-        if (['site_title', 'logo_url', 'feature_show_services', 'feature_show_portfolio', 'feature_show_contact', 'feature_show_contact_map'].includes(update.key)) {
-            await updateMutation.mutateAsync({ key: update.key, value: update.value });
-        }
+        await updateMutation.mutateAsync({ key: update.key, value: update.value });
       }
       
       refetch();
@@ -105,6 +102,15 @@ const GlobalSettingsManagement = () => {
       { id: 'feature_show_contact', type: 'switch', label: 'Tampilkan Halaman & Menu Kontak' },
       { id: 'feature_show_contact_map', type: 'switch', label: 'Tampilkan Peta & Lokasi di Halaman Kontak' },
     ],
+    "Visibilitas Modul Dasbor (untuk peran Admin)": [
+      { id: 'admin_show_page_content', type: 'switch', label: 'Manajemen Konten Halaman' },
+      { id: 'admin_show_office_location', type: 'switch', label: 'Manajemen Lokasi Kantor' },
+      { id: 'admin_show_services', type: 'switch', label: 'Manajemen Layanan' },
+      { id: 'admin_show_products', type: 'switch', label: 'Manajemen Produk & Jasa' },
+      { id: 'admin_show_users', type: 'switch', label: 'Manajemen Pengguna' },
+      { id: 'admin_show_partners', type: 'switch', label: 'Manajemen Mitra' },
+      { id: 'admin_show_transactions', type: 'switch', label: 'Manajemen Transaksi' },
+    ]
   };
 
   return (
@@ -119,7 +125,7 @@ const GlobalSettingsManagement = () => {
           </CardHeader>
           <CardContent className="space-y-6">
             <p className="text-lg text-muted-foreground">
-              Kelola elemen branding dan visibilitas fitur di halaman publik.
+              Kelola elemen global, fitur publik, dan visibilitas modul untuk peran Admin.
             </p>
             
             {isLoading ? (
