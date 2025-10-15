@@ -6,6 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Switch } from "@/components/ui/switch";
 import { useAppSettings, useUpdateSetting } from "@/hooks/use-app-settings";
 import { Settings, Image } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
@@ -27,6 +28,10 @@ const GlobalSettingsManagement = () => {
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { id, value } = e.target;
     setFormState((prev) => ({ ...prev, [id]: value }));
+  };
+
+  const handleSwitchChange = (key: string, checked: boolean) => {
+    setFormState((prev) => ({ ...prev, [key]: checked ? 'true' : 'false' }));
   };
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -76,11 +81,14 @@ const GlobalSettingsManagement = () => {
       const updates = [
         { key: 'site_title', value: formState.site_title || 'Huni Kreasi' },
         { key: 'logo_url', value: newLogoUrl || '/placeholder.svg' },
-        // Add other settings here if needed later
+        { key: 'enable_users_management', value: formState.enable_users_management || 'false' },
+        { key: 'enable_partners_management', value: formState.enable_partners_management || 'false' },
+        { key: 'enable_transactions_management', value: formState.enable_transactions_management || 'false' },
       ];
 
       // 3. Execute mutations sequentially (or batch if supported by hook)
       for (const update of updates) {
+        // We use updateMutation.mutateAsync which expects { key, value }
         await updateMutation.mutateAsync({ key: update.key, value: update.value });
       }
       
@@ -97,6 +105,10 @@ const GlobalSettingsManagement = () => {
     }
   };
 
+  const getSettingValue = (key: string, defaultValue: string = 'false') => {
+    return formState[key] === 'true' || formState[key] === 'false' ? formState[key] === 'true' : defaultValue === 'true';
+  };
+
   return (
     <div className="flex min-h-screen flex-col">
       <Header />
@@ -109,14 +121,14 @@ const GlobalSettingsManagement = () => {
           </CardHeader>
           <CardContent className="space-y-6">
             <p className="text-lg text-muted-foreground">
-              Kelola elemen global aplikasi seperti judul situs dan logo.
+              Kelola elemen global aplikasi seperti judul situs, logo, dan fitur yang diaktifkan di dashboard admin.
             </p>
             
             {isLoading ? (
                 <p>Memuat pengaturan...</p>
             ) : (
-                <form onSubmit={handleSubmit} className="space-y-4 p-4 border rounded-md bg-muted/10">
-                    <h4 className="text-xl font-semibold mb-4">Edit Pengaturan</h4>
+                <form onSubmit={handleSubmit} className="space-y-6 p-4 border rounded-md bg-muted/10">
+                    <h4 className="text-xl font-semibold mb-4">Pengaturan Branding</h4>
                     
                     <div className="grid gap-2">
                         <Label htmlFor="site_title">Judul Situs (Teks Logo)</Label>
@@ -149,6 +161,34 @@ const GlobalSettingsManagement = () => {
                         {logoFile && (
                             <p className="text-sm text-primary">File baru siap diunggah: {logoFile.name}</p>
                         )}
+                    </div>
+
+                    <h4 className="text-xl font-semibold pt-4 border-t">Pengaturan Fitur Dashboard</h4>
+                    <div className="space-y-4">
+                        <div className="flex items-center justify-between">
+                            <Label htmlFor="enable_users_management">Manajemen Pengguna</Label>
+                            <Switch
+                                id="enable_users_management"
+                                checked={getSettingValue('enable_users_management')}
+                                onCheckedChange={(checked) => handleSwitchChange('enable_users_management', checked)}
+                            />
+                        </div>
+                        <div className="flex items-center justify-between">
+                            <Label htmlFor="enable_partners_management">Manajemen Mitra</Label>
+                            <Switch
+                                id="enable_partners_management"
+                                checked={getSettingValue('enable_partners_management')}
+                                onCheckedChange={(checked) => handleSwitchChange('enable_partners_management', checked)}
+                            />
+                        </div>
+                        <div className="flex items-center justify-between">
+                            <Label htmlFor="enable_transactions_management">Manajemen Transaksi</Label>
+                            <Switch
+                                id="enable_transactions_management"
+                                checked={getSettingValue('enable_transactions_management')}
+                                onCheckedChange={(checked) => handleSwitchChange('enable_transactions_management', checked)}
+                            />
+                        </div>
                     </div>
 
                     <div className="flex gap-4 pt-4">

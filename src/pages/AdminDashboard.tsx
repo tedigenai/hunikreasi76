@@ -5,15 +5,79 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { useNavigate, Link } from "react-router-dom";
 import { showSuccess } from "@/utils/toast";
+import { useAppSettings } from "@/hooks/use-app-settings";
 
 const AdminDashboard = () => {
   const navigate = useNavigate();
+  const { settings } = useAppSettings();
 
   const handleLogout = () => {
     localStorage.removeItem("isLoggedIn"); // Clear login status
     showSuccess("Anda telah logout.");
     navigate("/login"); // Mengarahkan ke UserLogin setelah logout
   };
+
+  // Feature Flags based on settings
+  const enableUsers = settings.enable_users_management === 'true';
+  const enablePartners = settings.enable_partners_management === 'true';
+  const enableTransactions = settings.enable_transactions_management === 'true';
+
+  const dashboardItems = [
+    { 
+      title: "Pengaturan Global", 
+      description: "Kelola judul situs, logo, dan pengaturan umum lainnya.", 
+      link: "/admin/global-settings",
+      enabled: true,
+    },
+    { 
+      title: "Manajemen Navigasi", 
+      description: "Kelola tautan menu utama (Header) dan Footer.", 
+      link: "/admin/navigation",
+      enabled: true,
+    },
+    { 
+      title: "Manajemen Konten Halaman", 
+      description: "Edit judul dan deskripsi halaman publik (Beranda, Kontak, dll).", 
+      link: "/admin/page-content",
+      enabled: true,
+    },
+    { 
+      title: "Manajemen Lokasi Kantor", 
+      description: "Atur alamat, peta Google Maps, dan detail kantor.", 
+      link: "/admin/office-location",
+      enabled: true,
+    },
+    { 
+      title: "Manajemen Layanan", 
+      description: "Tambah, edit, dan hapus kategori layanan.", 
+      link: "/admin/services",
+      enabled: true,
+    },
+    { 
+      title: "Manajemen Produk & Jasa", 
+      description: "Tambah, edit, dan hapus produk atau jasa.", 
+      link: "/admin/products-services",
+      enabled: true,
+    },
+    { 
+      title: "Manajemen Pengguna", 
+      description: "Kelola akun pengguna dan peran mereka.", 
+      link: "/admin/users",
+      enabled: enableUsers,
+    },
+    { 
+      title: "Manajemen Mitra", 
+      description: "Verifikasi dan kelola mitra jasa.", 
+      link: "/admin/partners",
+      enabled: enablePartners,
+    },
+    { 
+      title: "Manajemen Transaksi", 
+      description: "Pantau semua transaksi dan komisi.", 
+      link: "/admin/transactions",
+      enabled: enableTransactions,
+    },
+  ];
 
   return (
     <div className="flex min-h-screen flex-col">
@@ -28,86 +92,17 @@ const AdminDashboard = () => {
               Ini adalah dashboard Super Admin Anda. Di sini Anda dapat mengelola seluruh aktivitas aplikasi.
             </p>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-              {/* Global Settings Management (New) */}
-              <Card className="p-4 flex flex-col justify-between">
-                <div>
-                  <CardTitle className="text-xl mb-2">Pengaturan Global</CardTitle>
-                  <p className="text-muted-foreground">Kelola judul situs, logo, dan pengaturan umum lainnya.</p>
-                </div>
-                <Button asChild className="mt-4 rounded-md">
-                  <Link to="/admin/global-settings">Kelola Pengaturan</Link>
-                </Button>
-              </Card>
-              {/* Content Management */}
-              <Card className="p-4 flex flex-col justify-between">
-                <div>
-                  <CardTitle className="text-xl mb-2">Manajemen Konten Halaman</CardTitle>
-                  <p className="text-muted-foreground">Edit judul dan deskripsi halaman publik (Beranda, Kontak, dll).</p>
-                </div>
-                <Button asChild className="mt-4 rounded-md">
-                  <Link to="/admin/page-content">Kelola Konten</Link>
-                </Button>
-              </Card>
-              {/* Office Location Management (Existing) */}
-              <Card className="p-4 flex flex-col justify-between">
-                <div>
-                  <CardTitle className="text-xl mb-2">Manajemen Lokasi Kantor</CardTitle>
-                  <p className="text-muted-foreground">Atur alamat, peta Google Maps, dan detail kantor.</p>
-                </div>
-                <Button asChild className="mt-4 rounded-md">
-                  <Link to="/admin/office-location">Kelola Lokasi</Link>
-                </Button>
-              </Card>
-              {/* Service Management */}
-              <Card className="p-4 flex flex-col justify-between">
-                <div>
-                  <CardTitle className="text-xl mb-2">Manajemen Layanan</CardTitle>
-                  <p className="text-muted-foreground">Tambah, edit, dan hapus kategori layanan.</p>
-                </div>
-                <Button asChild className="mt-4 rounded-md">
-                  <Link to="/admin/services">Kelola Layanan</Link>
-                </Button>
-              </Card>
-              {/* Product/Service Management (Existing) */}
-              <Card className="p-4 flex flex-col justify-between">
-                <div>
-                  <CardTitle className="text-xl mb-2">Manajemen Produk & Jasa</CardTitle>
-                  <p className="text-muted-foreground">Tambah, edit, dan hapus produk atau jasa.</p>
-                </div>
-                <Button asChild className="mt-4 rounded-md">
-                  <Link to="/admin/products-services">Kelola Produk & Jasa</Link>
-                </Button>
-              </Card>
-              {/* User Management (Existing) */}
-              <Card className="p-4 flex flex-col justify-between">
-                <div>
-                  <CardTitle className="text-xl mb-2">Manajemen Pengguna</CardTitle>
-                  <p className="text-muted-foreground">Kelola akun pengguna dan peran mereka.</p>
-                </div>
-                <Button asChild className="mt-4 rounded-md">
-                  <Link to="/admin/users">Kelola Pengguna</Link>
-                </Button>
-              </Card>
-              {/* Partner Management (Existing) */}
-              <Card className="p-4 flex flex-col justify-between">
-                <div>
-                  <CardTitle className="text-xl mb-2">Manajemen Mitra</CardTitle>
-                  <p className="text-muted-foreground">Verifikasi dan kelola mitra jasa.</p>
-                </div>
-                <Button asChild className="mt-4 rounded-md">
-                  <Link to="/admin/partners">Kelola Mitra</Link>
-                </Button>
-              </Card>
-              {/* Transaction Management (Existing) */}
-              <Card className="p-4 flex flex-col justify-between">
-                <div>
-                  <CardTitle className="text-xl mb-2">Manajemen Transaksi</CardTitle>
-                  <p className="text-muted-foreground">Pantau semua transaksi dan komisi.</p>
-                </div>
-                <Button asChild className="mt-4 rounded-md">
-                  <Link to="/admin/transactions">Kelola Transaksi</Link>
-                </Button>
-              </Card>
+              {dashboardItems.filter(item => item.enabled).map((item, index) => (
+                <Card key={index} className="p-4 flex flex-col justify-between">
+                  <div>
+                    <CardTitle className="text-xl mb-2">{item.title}</CardTitle>
+                    <p className="text-muted-foreground">{item.description}</p>
+                  </div>
+                  <Button asChild className="mt-4 rounded-md">
+                    <Link to={item.link}>{item.title}</Link>
+                  </Button>
+                </Card>
+              ))}
             </div>
           </CardContent>
         </Card>

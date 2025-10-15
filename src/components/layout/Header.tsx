@@ -5,13 +5,22 @@ import { Menu, LayoutDashboard } from "lucide-react";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { showSuccess } from "@/utils/toast";
-import Logo from "@/components/Logo"; // Import Logo component
+import Logo from "@/components/Logo";
+import { useSupabaseQuery } from "@/hooks/use-supabase-data";
+import { NavigationLink } from "@/types";
 
 const Header = () => {
   const isMobile = useIsMobile();
   const navigate = useNavigate();
   const location = useLocation();
   const [userRole, setUserRole] = useState<string | null>(null);
+
+  // Fetch dynamic navigation links
+  const { data: links } = useSupabaseQuery<NavigationLink>("navigation_links", "navigation_links");
+
+  const headerLinks = links
+    ?.filter(link => link.position === 'header' && link.is_visible)
+    .sort((a, b) => a.order_index - b.order_index) || [];
 
   useEffect(() => {
     const role = localStorage.getItem("userRole");
@@ -28,18 +37,15 @@ const Header = () => {
 
   const commonNavLinks = (
     <>
-      <Link to="/" className="text-lg font-medium hover:text-primary transition-colors">
-        Beranda
-      </Link>
-      <Link to="/services" className="text-lg font-medium hover:text-primary transition-colors">
-        Layanan
-      </Link>
-      <Link to="/portfolio" className="text-lg font-medium hover:text-primary transition-colors">
-        Portofolio
-      </Link>
-      <Link to="/contact" className="text-lg font-medium hover:text-primary transition-colors">
-        Kontak
-      </Link>
+      {headerLinks.map((link) => (
+        <Link 
+          key={link.id} 
+          to={link.path} 
+          className="text-lg font-medium hover:text-primary transition-colors"
+        >
+          {link.label}
+        </Link>
+      ))}
     </>
   );
 

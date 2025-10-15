@@ -39,3 +39,13 @@ export interface AppSetting {
   description: string;
   updated_at: string;
 }
+
+export interface NavigationLink {
+  id: string;
+  label: string;
+  path: string;
+  position: 'header' | 'footer';
+  order_index: number;
+  is_visible: boolean;
+  created_at: string;
+}
