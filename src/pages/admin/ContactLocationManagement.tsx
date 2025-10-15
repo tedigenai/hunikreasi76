@@ -14,7 +14,7 @@ import { OfficeLocation, SocialMediaLink } from "@/types";
 import { MapPin, Image, Trash2, Edit, Share2, Link as LinkIcon, Loader2 } from "lucide-react";
 import { icons } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
-import { showError, showLoading, dismissToast } from "@/utils/toast";
+import { showError, showLoading, dismissToast, showSuccess } from "@/utils/toast";
 
 // Office Location Management
 const initialLocationFormState: Omit<OfficeLocation, 'id' | 'created_at'> = {
@@ -30,7 +30,7 @@ const availableIcons = Object.keys(icons);
 
 const ContactLocationManagement = () => {
   // Office Location State
-  const { data: locations, isLoading: isLoadingLocations } = useSupabaseQuery<OfficeLocation>("office_locations", "office_locations");
+  const { data: locations, isLoading: isLoadingLocations, refetch: refetchLocations } = useSupabaseQuery<OfficeLocation>("office_locations", "office_locations");
   const [locationForm, setLocationForm] = useState<Omit<OfficeLocation, 'created_at'>>(initialLocationFormState as Omit<OfficeLocation, 'created_at'>);
   const [currentLocationId, setCurrentLocationId] = useState<string | null>(null);
   const [imageFile, setImageFile] = useState<File | null>(null);
@@ -43,6 +43,7 @@ const ContactLocationManagement = () => {
   const [isEditingSocial, setIsEditingSocial] = useState(false);
 
   // Mutations
+  // We use the raw mutation function here to handle the file upload sequence manually
   const locationInsert = useSupabaseMutation("office_locations", "office_locations", "insert");
   const locationUpdate = useSupabaseMutation("office_locations", "office_locations", "update");
   const socialInsert = useSupabaseMutation("social_media_links", "social_media_links", "insert");
@@ -94,22 +95,23 @@ const ContactLocationManagement = () => {
     }
 
     setIsUploading(true);
-    const loadingToastId = showLoading(isEditingLocation ? "Memperbarui lokasi..." : "Menyimpan lokasi baru...");
+    const actionText = isEditingLocation ? "Memperbarui lokasi..." : "Menyimpan lokasi baru...";
+    const loadingToastId = showLoading(actionText);
 
     try {
       let newImageUrl = locationForm.image_url;
       
       if (imageFile) {
-        // Handle file upload
+        // 1. Upload file
         const fileExt = imageFile.name.split('.').pop();
         const fileName = `office_images/${crypto.randomUUID()}.${fileExt}`;
         
-        const { data, error } = await supabase.storage.from('product_media').upload(fileName, imageFile, {
+        const { data, error: uploadError } = await supabase.storage.from('product_media').upload(fileName, imageFile, {
             cacheControl: '3600',
-            upsert: true, // Allow overwriting if needed, though UUID should prevent collision
+            upsert: true,
         });
         
-        if (error) throw new Error(`Upload gagal: ${error.message}`);
+        if (uploadError) throw new Error(`Upload gagal: ${uploadError.message}`);
         
         const { data: publicUrlData } = supabase.storage.from('product_media').getPublicUrl(data.path);
         newImageUrl = publicUrlData.publicUrl;
@@ -117,7 +119,7 @@ const ContactLocationManagement = () => {
       
       const payload = { ...locationForm, image_url: newImageUrl || undefined };
       
-      // Execute database mutation
+      // 2. Execute database mutation
       if (isEditingLocation && currentLocationId) {
         await locationUpdate.mutateAsync({ ...payload, id: currentLocationId });
       } else {
@@ -126,7 +128,11 @@ const ContactLocationManagement = () => {
         await locationInsert.mutateAsync(insertPayload);
       }
       
+      // 3. Success feedback and cleanup
+      showSuccess(`Lokasi berhasil di${isEditingLocation ? 'perbarui' : 'simpan'}!`);
       setImageFile(null);
+      refetchLocations(); // Manually refetch to update state immediately
+      
     } catch (error) {
       showError(`Gagal menyimpan lokasi: ${(error as Error).message}`);
     } finally {
