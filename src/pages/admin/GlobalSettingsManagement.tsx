@@ -62,13 +62,15 @@ const GlobalSettingsManagement = () => {
         if (!newLogoUrl) throw new Error("Gagal mengunggah logo.");
       }
 
-      const updates = [
-        { key: 'site_title', value: formState.site_title || 'Huni Kreasi' },
-        { key: 'logo_url', value: newLogoUrl || '/placeholder.svg' },
-        { key: 'feature_show_services', value: formState.feature_show_services || 'true' },
-        { key: 'feature_show_portfolio', value: formState.feature_show_portfolio || 'true' },
-        { key: 'feature_show_contact_map', value: formState.feature_show_contact_map || 'true' },
-      ];
+      const updates = Object.keys(formState).map(key => ({ key, value: formState[key] }));
+      if (newLogoUrl !== formState.logo_url) {
+        const logoUpdateIndex = updates.findIndex(u => u.key === 'logo_url');
+        if (logoUpdateIndex > -1) {
+          updates[logoUpdateIndex].value = newLogoUrl || '/placeholder.svg';
+        } else {
+          updates.push({ key: 'logo_url', value: newLogoUrl || '/placeholder.svg' });
+        }
+      }
 
       for (const update of updates) {
         await updateMutation.mutateAsync({ key: update.key, value: update.value });
@@ -85,8 +87,30 @@ const GlobalSettingsManagement = () => {
     }
   };
 
-  const getSettingValue = (key: string, defaultValue: string = 'true') => {
-    return formState[key] === 'true' || formState[key] === 'false' ? formState[key] === 'true' : defaultValue === 'true';
+  const getSettingValue = (key: string, defaultValue: boolean = true) => {
+    return formState[key] === 'true' || (formState[key] === undefined && defaultValue);
+  };
+
+  const settingGroups = {
+    "Pengaturan Branding": [
+      { id: 'site_title', type: 'input', label: 'Judul Situs (Teks Logo)' },
+      { id: 'logo_url', type: 'file', label: 'Unggah Logo' },
+    ],
+    "Tampilan Fitur Publik & Menu": [
+      { id: 'feature_show_services', type: 'switch', label: 'Tampilkan Halaman & Menu Layanan' },
+      { id: 'feature_show_portfolio', type: 'switch', label: 'Tampilkan Halaman & Menu Portofolio' },
+      { id: 'feature_show_contact', type: 'switch', label: 'Tampilkan Halaman & Menu Kontak' },
+      { id: 'feature_show_contact_map', type: 'switch', label: 'Tampilkan Peta & Lokasi di Halaman Kontak' },
+    ],
+    "Visibilitas Modul Dasbor (untuk peran Admin)": [
+      { id: 'admin_show_page_content', type: 'switch', label: 'Manajemen Konten Halaman' },
+      { id: 'admin_show_office_location', type: 'switch', label: 'Manajemen Lokasi Kantor' },
+      { id: 'admin_show_services', type: 'switch', label: 'Manajemen Layanan' },
+      { id: 'admin_show_products', type: 'switch', label: 'Manajemen Produk & Jasa' },
+      { id: 'admin_show_users', type: 'switch', label: 'Manajemen Pengguna' },
+      { id: 'admin_show_partners', type: 'switch', label: 'Manajemen Mitra' },
+      { id: 'admin_show_transactions', type: 'switch', label: 'Manajemen Transaksi' },
+    ]
   };
 
   return (
@@ -101,49 +125,57 @@ const GlobalSettingsManagement = () => {
           </CardHeader>
           <CardContent className="space-y-6">
             <p className="text-lg text-muted-foreground">
-              Kelola elemen global dan aktifkan/nonaktifkan fitur yang tampil di situs publik.
+              Kelola elemen global, fitur publik, dan visibilitas modul untuk peran Admin.
             </p>
             
             {isLoading ? (
                 <p>Memuat pengaturan...</p>
             ) : (
-                <form onSubmit={handleSubmit} className="space-y-6 p-4 border rounded-md bg-muted/10">
-                    <h4 className="text-xl font-semibold mb-4">Pengaturan Branding</h4>
-                    <div className="grid gap-2">
-                        <Label htmlFor="site_title">Judul Situs (Teks Logo)</Label>
-                        <Input id="site_title" value={formState.site_title || ''} onChange={handleChange} required placeholder="Huni Kreasi" />
+                <form onSubmit={handleSubmit} className="space-y-6">
+                  {Object.entries(settingGroups).map(([title, settingsList]) => (
+                    <div key={title} className="p-4 border rounded-md bg-muted/10">
+                      <h4 className="text-xl font-semibold mb-4 border-b pb-2">{title}</h4>
+                      <div className="space-y-4">
+                        {settingsList.map(setting => {
+                          if (setting.type === 'input') {
+                            return (
+                              <div key={setting.id} className="grid gap-2">
+                                <Label htmlFor={setting.id}>{setting.label}</Label>
+                                <Input id={setting.id} value={formState[setting.id] || ''} onChange={handleChange} required placeholder="Huni Kreasi" />
+                              </div>
+                            );
+                          }
+                          if (setting.type === 'file') {
+                            return (
+                              <div key={setting.id} className="grid gap-2">
+                                <Label htmlFor="logo_file" className="flex items-center"><Image className="h-4 w-4 mr-2" /> {setting.label}</Label>
+                                <Input id="logo_file" type="file" accept="image/*" onChange={handleFileChange} />
+                                {formState.logo_url && !logoFile && (
+                                    <div className="flex items-center space-x-2 text-sm text-muted-foreground">
+                                        <img src={formState.logo_url} alt="Current Logo" className="h-16 w-16 object-contain rounded-md border" />
+                                        <span>Logo saat ini akan dipertahankan.</span>
+                                    </div>
+                                )}
+                                {logoFile && <p className="text-sm text-primary">File baru siap diunggah: {logoFile.name}</p>}
+                              </div>
+                            );
+                          }
+                          if (setting.type === 'switch') {
+                            return (
+                              <div key={setting.id} className="flex items-center justify-between p-2 rounded-md hover:bg-muted/50">
+                                <Label htmlFor={setting.id}>{setting.label}</Label>
+                                <Switch id={setting.id} checked={getSettingValue(setting.id)} onCheckedChange={(checked) => handleSwitchChange(setting.id, checked)} />
+                              </div>
+                            );
+                          }
+                          return null;
+                        })}
+                      </div>
                     </div>
-                    <div className="grid gap-2">
-                        <Label htmlFor="logo_url" className="flex items-center"><Image className="h-4 w-4 mr-2" /> Unggah Logo</Label>
-                        <Input id="logo_file" type="file" accept="image/*" onChange={handleFileChange} />
-                        {formState.logo_url && !logoFile && (
-                            <div className="flex items-center space-x-2 text-sm text-muted-foreground">
-                                <img src={formState.logo_url} alt="Current Logo" className="h-16 w-16 object-contain rounded-md border" />
-                                <span>Logo saat ini akan dipertahankan.</span>
-                            </div>
-                        )}
-                        {logoFile && <p className="text-sm text-primary">File baru siap diunggah: {logoFile.name}</p>}
-                    </div>
-
-                    <h4 className="text-xl font-semibold pt-4 border-t">Pengaturan Tampilan Fitur Publik</h4>
-                    <div className="space-y-4">
-                        <div className="flex items-center justify-between p-2 rounded-md hover:bg-muted/50">
-                            <Label htmlFor="feature_show_services">Tampilkan Halaman & Menu Layanan</Label>
-                            <Switch id="feature_show_services" checked={getSettingValue('feature_show_services')} onCheckedChange={(checked) => handleSwitchChange('feature_show_services', checked)} />
-                        </div>
-                        <div className="flex items-center justify-between p-2 rounded-md hover:bg-muted/50">
-                            <Label htmlFor="feature_show_portfolio">Tampilkan Halaman & Menu Portofolio</Label>
-                            <Switch id="feature_show_portfolio" checked={getSettingValue('feature_show_portfolio')} onCheckedChange={(checked) => handleSwitchChange('feature_show_portfolio', checked)} />
-                        </div>
-                        <div className="flex items-center justify-between p-2 rounded-md hover:bg-muted/50">
-                            <Label htmlFor="feature_show_contact_map">Tampilkan Peta & Lokasi di Halaman Kontak</Label>
-                            <Switch id="feature_show_contact_map" checked={getSettingValue('feature_show_contact_map')} onCheckedChange={(checked) => handleSwitchChange('feature_show_contact_map', checked)} />
-                        </div>
-                    </div>
-
-                    <div className="flex gap-4 pt-4">
-                        <Button type="submit" className="rounded-lg px-6 py-3 text-lg" disabled={updateMutation.isPending}>Perbarui Pengaturan</Button>
-                    </div>
+                  ))}
+                  <div className="flex gap-4 pt-4">
+                      <Button type="submit" className="rounded-lg px-6 py-3 text-lg" disabled={updateMutation.isPending}>Perbarui Pengaturan</Button>
+                  </div>
                 </form>
             )}
             

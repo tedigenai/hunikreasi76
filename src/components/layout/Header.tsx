@@ -1,5 +1,5 @@
-import React, { useState, useEffect } from "react";
-import { Link, useLocation, useNavigate } from "react-router-dom";
+import React from "react";
+import { Link, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Menu, LayoutDashboard } from "lucide-react";
 import { useIsMobile } from "@/hooks/use-mobile";
@@ -22,6 +22,7 @@ const Header = () => {
     ?.filter(link => {
       if (link.path === '/services' && settings.feature_show_services === 'false') return false;
       if (link.path === '/portfolio' && settings.feature_show_portfolio === 'false') return false;
+      if (link.path === '/contact' && settings.feature_show_contact === 'false') return false;
       return link.position === 'header' && link.is_visible;
     })
     .sort((a, b) => a.order_index - b.order_index) || [];
