@@ -9,7 +9,7 @@ import Logo from "@/components/Logo";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
 
-const SUPER_ADMIN_EMAIL = "q";
+const SUPER_ADMIN_EMAIL = "tedigenai@gmail.com";
 
 const AdminLogin = () => {
   const [email, setEmail] = useState("");

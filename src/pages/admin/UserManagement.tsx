@@ -13,7 +13,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { showError, showSuccess } from "@/utils/toast";
 
 const ROLE_OPTIONS: UserRole[] = ['admin', 'partner', 'user'];
-const SUPER_ADMIN_EMAIL = "q";
+const SUPER_ADMIN_EMAIL = "tedigenai@gmail.com";
 
 const useAllUsers = () => {
     return useSupabaseQuery<Omit<UserProfile, 'email'>>("profiles", "all_profiles");
