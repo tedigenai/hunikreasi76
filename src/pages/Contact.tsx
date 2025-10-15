@@ -4,7 +4,7 @@ import Footer from "@/components/layout/Footer";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useSupabaseQuery } from "@/hooks/use-supabase-data";
 import { PageContent, OfficeLocation, SocialMediaLink } from "@/types";
-import { Mail, Phone, MapPin, ExternalLink } from "lucide-react";
+import { MapPin, ExternalLink } from "lucide-react";
 import * as LucideIcons from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useAppSettings } from "@/hooks/use-app-settings";
@@ -22,8 +22,18 @@ const Contact = () => {
   const title = contactPageContent?.title || "Hubungi Kami";
   const content = contactPageContent?.content || "Kami siap membantu Anda mewujudkan proyek impian. Silakan hubungi kami melalui informasi di bawah ini.";
 
-  const staticEmail = "info@hunikreasi.com";
-  const staticPhone = "+62 812 3456 7890";
+  const getDisplayUrl = (platform: string, url: string) => {
+    switch (platform.toLowerCase()) {
+      case 'whatsapp':
+        return url.replace('https://wa.me/', '+');
+      case 'email':
+        return url.replace('mailto:', '');
+      case 'telepon':
+        return url.replace('tel:', '');
+      default:
+        return url.replace(/^(https?:\/\/)?(www\.)?/, '');
+    }
+  };
 
   return (
     <div className="flex min-h-screen flex-col">
@@ -34,36 +44,26 @@ const Contact = () => {
           <p className="text-xl text-muted-foreground max-w-3xl mx-auto">{content}</p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-4xl mx-auto mb-12">
-          <Card className="p-6">
-            <CardHeader className="p-0 mb-4">
-              <CardTitle className="flex items-center text-2xl"><Mail className="h-6 w-6 mr-3 text-primary"/> Email</CardTitle>
-            </CardHeader>
-            <CardContent className="p-0 text-lg">{staticEmail}</CardContent>
-          </Card>
-          <Card className="p-6">
-            <CardHeader className="p-0 mb-4">
-              <CardTitle className="flex items-center text-2xl"><Phone className="h-6 w-6 mr-3 text-primary"/> Telepon</CardTitle>
-            </CardHeader>
-            <CardContent className="p-0 text-lg">{staticPhone}</CardContent>
-          </Card>
-        </div>
-
         {sortedSocialLinks.length > 0 && (
-          <div className="text-center mb-12">
-            <h3 className="text-2xl font-bold text-primary mb-4">Temukan Kami di Media Sosial</h3>
-            <div className="flex justify-center items-center gap-4">
-              {sortedSocialLinks.map(link => {
-                const Icon = LucideIcons[link.icon_name as keyof typeof LucideIcons] || LucideIcons.Link;
-                return (
-                  <a key={link.id} href={link.url} target="_blank" rel="noopener noreferrer" title={link.platform_name}>
-                    <Button variant="outline" size="icon" className="rounded-full h-12 w-12">
-                      <Icon className="h-6 w-6" />
-                    </Button>
-                  </a>
-                );
-              })}
-            </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 max-w-5xl mx-auto mb-16">
+            {sortedSocialLinks.map(link => {
+              const Icon = LucideIcons[link.icon_name as keyof typeof LucideIcons] || LucideIcons.Link;
+              return (
+                <a key={link.id} href={link.url} target="_blank" rel="noopener noreferrer" className="group">
+                  <Card className="h-full p-6 flex flex-col items-center text-center rounded-xl shadow-md hover:shadow-lg hover:border-primary transition-all duration-300">
+                    <div className="p-3 rounded-full bg-primary/10 mb-4">
+                      <Icon className="h-8 w-8 text-primary" />
+                    </div>
+                    <CardTitle className="text-xl font-semibold text-primary dark:text-foreground group-hover:text-primary/90">
+                      {link.platform_name}
+                    </CardTitle>
+                    <CardContent className="p-0 mt-2 text-muted-foreground">
+                      <p>{getDisplayUrl(link.platform_name, link.url)}</p>
+                    </CardContent>
+                  </Card>
+                </a>
+              );
+            })}
           </div>
         )}
 
