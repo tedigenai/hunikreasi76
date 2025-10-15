@@ -9,20 +9,25 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { useSupabaseQuery, useSupabaseMutation } from "@/hooks/use-supabase-data";
 import { OfficeLocation } from "@/types";
-import { MapPin } from "lucide-react";
+import { MapPin, Image, Trash2 } from "lucide-react";
+import { supabase } from "@/integrations/supabase/client";
+import { showSuccess, showError, showLoading, dismissToast } from "@/utils/toast";
 
 const initialFormState: Omit<OfficeLocation, 'id' | 'created_at'> = {
   name: "",
   address: "",
   google_maps_embed_url: "",
   description: "",
+  image_url: "",
 };
 
 const OfficeLocationManagement = () => {
-  const { data: locations, isLoading } = useSupabaseQuery<OfficeLocation>("office_locations", "office_locations");
+  const { data: locations, isLoading, refetch } = useSupabaseQuery<OfficeLocation>("office_locations", "office_locations");
   
   const [formState, setFormState] = useState<Omit<OfficeLocation, 'created_at'>>(initialFormState as Omit<OfficeLocation, 'created_at'>);
   const [currentLocationId, setCurrentLocationId] = useState<string | null>(null);
+  const [imageFile, setImageFile] = useState<File | null>(null);
+  
   const isEditing = !!currentLocationId;
 
   const insertMutation = useSupabaseMutation("office_locations", "office_locations", "insert");
@@ -45,30 +50,106 @@ const OfficeLocationManagement = () => {
     setFormState((prev) => ({ ...prev, [id]: value }));
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0] || null;
+    setImageFile(file);
+  };
+
+  const uploadFile = async (file: File): Promise<string | null> => {
+    if (!file) return null;
+
+    const fileExt = file.name.split('.').pop();
+    const fileName = `office_images/${crypto.randomUUID()}.${fileExt}`;
+
+    const { data, error } = await supabase.storage
+      .from('product_media') // Reusing existing bucket
+      .upload(fileName, file, {
+        cacheControl: '3600',
+        upsert: false,
+      });
+
+    if (error) {
+      console.error("Upload error:", error);
+      throw new Error(`Gagal mengunggah file: ${error.message}`);
+    }
+
+    const { data: publicUrlData } = supabase.storage
+      .from('product_media')
+      .getPublicUrl(data.path);
+
+    return publicUrlData.publicUrl;
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!formState.name || !formState.address || !formState.google_maps_embed_url) return;
+    if (!formState.name || !formState.address || !formState.google_maps_embed_url) {
+        showError("Nama, alamat, dan URL peta harus diisi.");
+        return;
+    }
 
-    const payload = {
-        name: formState.name,
-        address: formState.address,
-        google_maps_embed_url: formState.google_maps_embed_url,
-        description: formState.description,
-    };
+    const loadingToastId = showLoading(isEditing ? "Memperbarui lokasi kantor..." : "Menambahkan lokasi kantor...");
 
-    if (currentLocationId) {
-      updateMutation.mutate({ ...payload, id: currentLocationId });
-    } else {
-      insertMutation.mutate(payload);
+    let newImageUrl = formState.image_url;
+
+    try {
+        // 1. Handle Image Upload
+        if (imageFile) {
+            newImageUrl = await uploadFile(imageFile);
+            if (!newImageUrl) throw new Error("Gagal mengunggah gambar.");
+        }
+
+        const payload = {
+            name: formState.name,
+            address: formState.address,
+            google_maps_embed_url: formState.google_maps_embed_url,
+            description: formState.description,
+            image_url: newImageUrl,
+        };
+
+        if (currentLocationId) {
+            await updateMutation.mutateAsync({ ...payload, id: currentLocationId });
+        } else {
+            await insertMutation.mutateAsync(payload);
+        }
+        
+        // Refetch data to update the form state immediately
+        refetch();
+        setImageFile(null);
+        showSuccess("Lokasi kantor berhasil disimpan!");
+
+    } catch (error) {
+        console.error(error);
+        showError(`Terjadi kesalahan saat menyimpan data: ${(error as Error).message}`);
+    } finally {
+        dismissToast(loadingToastId);
     }
   };
 
-  const handleDelete = () => {
+  const handleDelete = async () => {
     if (currentLocationId && window.confirm("Apakah Anda yakin ingin menghapus lokasi kantor ini?")) {
-      deleteMutation.mutate({ id: currentLocationId });
-      setCurrentLocationId(null);
-      setFormState(initialFormState as Omit<OfficeLocation, 'created_at'>);
+      const loadingToastId = showLoading("Menghapus lokasi kantor...");
+      try {
+        // Note: We are not deleting the file from storage here for simplicity, 
+        // only removing the database entry.
+        await deleteMutation.mutateAsync({ id: currentLocationId });
+        
+        setCurrentLocationId(null);
+        setFormState(initialFormState as Omit<OfficeLocation, 'created_at'>);
+        setImageFile(null);
+        showSuccess("Lokasi kantor berhasil dihapus!");
+        refetch();
+      } catch (error) {
+        showError(`Gagal menghapus lokasi: ${(error as Error).message}`);
+      } finally {
+        dismissToast(loadingToastId);
+      }
     }
+  };
+
+  const resetForm = () => {
+    setFormState(initialFormState as Omit<OfficeLocation, 'created_at'>);
+    setCurrentLocationId(null);
+    setImageFile(null);
   };
 
   return (
@@ -83,7 +164,7 @@ const OfficeLocationManagement = () => {
           </CardHeader>
           <CardContent className="space-y-6">
             <p className="text-lg text-muted-foreground">
-              Kelola informasi lokasi kantor utama, termasuk URL Google Maps yang akan ditampilkan di halaman Kontak.
+              Kelola informasi lokasi kantor utama, termasuk URL Google Maps dan foto kantor.
             </p>
             
             {isLoading ? (
@@ -137,13 +218,40 @@ const OfficeLocationManagement = () => {
                         />
                     </div>
 
-                    <div className="flex gap-4">
+                    {/* Image Upload Field */}
+                    <div className="grid gap-2">
+                        <Label htmlFor="imageFile" className="flex items-center">
+                            <Image className="h-4 w-4 mr-2" /> Unggah Foto Kantor {isEditing && formState.image_url && "(Ganti Foto)"}
+                        </Label>
+                        <Input 
+                            id="imageFile" 
+                            type="file" 
+                            accept="image/*" 
+                            onChange={handleFileChange} 
+                        />
+                        {isEditing && formState.image_url && !imageFile && (
+                            <div className="flex items-center space-x-2 text-sm text-muted-foreground">
+                                <img src={formState.image_url} alt="Current Office" className="h-16 w-16 object-cover rounded-md border" />
+                                <span>Foto saat ini akan dipertahankan.</span>
+                            </div>
+                        )}
+                        {imageFile && (
+                            <p className="text-sm text-primary">File baru siap diunggah: {imageFile.name}</p>
+                        )}
+                    </div>
+
+                    <div className="flex gap-4 pt-4">
                         <Button type="submit" className="rounded-lg px-6 py-3 text-lg" disabled={insertMutation.isPending || updateMutation.isPending}>
                           {isEditing ? "Perbarui Lokasi" : "Simpan Lokasi"}
                         </Button>
                         {isEditing && (
                             <Button type="button" variant="destructive" onClick={handleDelete} disabled={deleteMutation.isPending}>
-                                Hapus Lokasi
+                                <Trash2 className="h-4 w-4 mr-2" /> Hapus Lokasi
+                            </Button>
+                        )}
+                        {isEditing && (
+                            <Button type="button" variant="outline" onClick={resetForm}>
+                                Tambah Lokasi Baru
                             </Button>
                         )}
                     </div>

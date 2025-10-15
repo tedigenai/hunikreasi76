@@ -29,5 +29,6 @@ export interface OfficeLocation {
   address: string;
   google_maps_embed_url: string;
   description?: string;
+  image_url?: string; // New field for office photo
   created_at: string;
 }

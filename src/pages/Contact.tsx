@@ -63,39 +63,50 @@ const Contact = () => {
         </div>
 
         {/* Google Maps Section */}
-        {officeLocation && officeLocation.google_maps_embed_url && (
+        {officeLocation && (officeLocation.google_maps_embed_url || officeLocation.image_url) && (
             <section className="mt-12">
                 <h2 className="text-3xl font-bold text-primary dark:text-foreground mb-6 text-center">
                     {locationName}
                 </h2>
                 <Card className="overflow-hidden shadow-xl">
                     <CardContent className="p-0">
-                        <div className="relative w-full h-[400px] md:h-[500px]">
-                            <iframe
-                                src={officeLocation.google_maps_embed_url}
-                                width="100%"
-                                height="100%"
-                                style={{ border: 0 }}
-                                allowFullScreen={false}
-                                loading="lazy"
-                                referrerPolicy="no-referrer-when-downgrade"
-                                title={locationName}
-                            ></iframe>
-                        </div>
+                        {officeLocation.image_url && (
+                            <img 
+                                src={officeLocation.image_url} 
+                                alt={`Foto ${locationName}`} 
+                                className="w-full h-64 object-cover"
+                            />
+                        )}
+                        {officeLocation.google_maps_embed_url && (
+                            <div className="relative w-full h-[400px] md:h-[500px]">
+                                <iframe
+                                    src={officeLocation.google_maps_embed_url}
+                                    width="100%"
+                                    height="100%"
+                                    style={{ border: 0 }}
+                                    allowFullScreen={false}
+                                    loading="lazy"
+                                    referrerPolicy="no-referrer-when-downgrade"
+                                    title={locationName}
+                                ></iframe>
+                            </div>
+                        )}
                         <div className="p-6 space-y-4">
                             <p className="text-lg font-semibold text-foreground">{officeLocation.address}</p>
                             {officeLocation.description && (
                                 <p className="text-muted-foreground">{officeLocation.description}</p>
                             )}
-                            <a 
-                                href={getClickableMapUrl(officeLocation.google_maps_embed_url)} 
-                                target="_blank" 
-                                rel="noopener noreferrer"
-                            >
-                                <Button variant="outline" className="rounded-lg">
-                                    Lihat di Google Maps <ExternalLink className="ml-2 h-4 w-4" />
-                                </Button>
-                            </a>
+                            {officeLocation.google_maps_embed_url && (
+                                <a 
+                                    href={getClickableMapUrl(officeLocation.google_maps_embed_url)} 
+                                    target="_blank" 
+                                    rel="noopener noreferrer"
+                                >
+                                    <Button variant="outline" className="rounded-lg">
+                                        Lihat di Google Maps <ExternalLink className="ml-2 h-4 w-4" />
+                                    </Button>
+                                </a>
+                            )}
                         </div>
                     </CardContent>
                 </Card>
