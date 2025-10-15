@@ -6,6 +6,9 @@ import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { showSuccess, showError } from "@/utils/toast";
 
+const SUPER_ADMIN_EMAIL = "admin@hunikreasi.com";
+const SUPER_ADMIN_PASSWORD = "password123";
+
 const AdminLogin = () => {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -14,12 +17,12 @@ const AdminLogin = () => {
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     // --- LOGIKA OTENTIKASI SEMENTARA UNTUK SUPER ADMIN ---
-    if (email === "admin@hunikreasi.com" && password === "password123") {
+    if (email === SUPER_ADMIN_EMAIL && password === SUPER_ADMIN_PASSWORD) {
       localStorage.setItem("isLoggedIn", "true"); // Set login status
       showSuccess("Login berhasil! Selamat datang, Super Admin.");
       navigate("/admin-dashboard");
     } else {
-      showError("Email atau kata sandi salah. Silakan coba lagi.");
+      showError("Email atau kata sandi Super Admin salah. Silakan coba lagi.");
     }
     // --- AKHIR LOGIKA OTENTIKASI SEMENTARA ---
   };
@@ -40,7 +43,7 @@ const AdminLogin = () => {
               <Input
                 id="email"
                 type="email"
-                placeholder="admin@hunikreasi.com"
+                placeholder={SUPER_ADMIN_EMAIL}
                 required
                 className="rounded-md"
                 value={email}

@@ -6,6 +6,8 @@ import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { showSuccess, showError } from "@/utils/toast";
 
+const SUPER_ADMIN_EMAIL = "admin@hunikreasi.com";
+
 const UserLogin = () => {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -13,13 +15,20 @@ const UserLogin = () => {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    
+    if (email === SUPER_ADMIN_EMAIL) {
+        showError("Email ini adalah untuk Super Admin. Silakan gunakan halaman Login Admin.");
+        return;
+    }
+
     // --- LOGIKA OTENTIKASI SEMENTARA UNTUK PENGGUNA BIASA ---
-    if (email === "user@example.com" && password === "password") {
+    // Semua email selain admin diizinkan login tanpa validasi password
+    if (email && password) {
       localStorage.setItem("isLoggedIn", "true"); // Set login status
-      showSuccess("Login berhasil! Selamat datang, Pengguna.");
+      showSuccess(`Login berhasil! Selamat datang, ${email}.`);
       navigate("/"); // Arahkan ke beranda atau dashboard pengguna
     } else {
-      showError("Email atau kata sandi salah. Silakan coba lagi.");
+      showError("Email dan kata sandi harus diisi.");
     }
     // --- AKHIR LOGIKA OTENTIKASI SEMENTARA ---
   };
@@ -67,13 +76,8 @@ const UserLogin = () => {
               Login
             </Button>
           </form>
+          {/* Tautan Daftar Sekarang dihapus */}
           <div className="mt-6 text-center text-sm text-muted-foreground">
-            Belum punya akun?{" "}
-            <Link to="/register" className="text-primary hover:underline">
-              Daftar Sekarang
-            </Link>
-          </div>
-          <div className="mt-4 text-center text-sm text-muted-foreground">
             Login sebagai admin?{" "}
             <Link to="/admin-login" className="text-primary hover:underline">
               Klik di sini
