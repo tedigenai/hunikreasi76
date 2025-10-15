@@ -79,11 +79,14 @@ const ContactLocationManagement = () => {
   const handleLocationSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     
-    const loadingToastId = imageFile ? showLoading("Mengunggah gambar...") : null;
+    // 1. Start loading toast for the entire process
+    const loadingToastId = showLoading(isEditingLocation ? "Memperbarui lokasi..." : "Menyimpan lokasi baru...");
 
     try {
       let newImageUrl = locationForm.image_url;
+      
       if (imageFile) {
+        // Handle file upload
         const fileExt = imageFile.name.split('.').pop();
         const fileName = `office_images/${crypto.randomUUID()}.${fileExt}`;
         const { data, error } = await supabase.storage.from('product_media').upload(fileName, imageFile);
@@ -91,20 +94,24 @@ const ContactLocationManagement = () => {
         newImageUrl = supabase.storage.from('product_media').getPublicUrl(data.path).data.publicUrl;
       }
       
-      if (loadingToastId) dismissToast(loadingToastId);
-
       const payload = { ...locationForm, image_url: newImageUrl };
       
+      // 2. Execute database mutation using mutateAsync to wait for completion
       if (isEditingLocation) {
-        locationUpdate.mutate({ ...payload, id: currentLocationId });
+        await locationUpdate.mutateAsync({ ...payload, id: currentLocationId });
       } else {
-        locationInsert.mutate(payload);
+        await locationInsert.mutateAsync(payload);
       }
+      
+      // Success toast is handled by useSupabaseMutation's onSettled hook.
       
       setImageFile(null);
     } catch (error) {
-      if (loadingToastId) dismissToast(loadingToastId);
+      // If an error occurs (either upload or mutation), show a specific error toast here.
       showError(`Gagal menyimpan lokasi: ${(error as Error).message}`);
+    } finally {
+      // 3. Dismiss the initial loading toast regardless of success or failure
+      dismissToast(loadingToastId);
     }
   };
 
@@ -163,7 +170,9 @@ const ContactLocationManagement = () => {
                     <Label htmlFor="imageFile"><Image className="h-4 w-4 mr-2 inline"/>Unggah Foto Kantor</Label>
                     <Input id="imageFile" type="file" accept="image/*" onChange={handleFileChange} />
                   </div>
-                  <Button type="submit" disabled={locationInsert.isPending || locationUpdate.isPending}>{isEditingLocation ? "Perbarui Lokasi" : "Simpan Lokasi"}</Button>
+                  <Button type="submit" disabled={locationInsert.isPending || locationUpdate.isPending}>
+                    {isEditingLocation ? "Perbarui Lokasi" : "Simpan Lokasi"}
+                  </Button>
                 </form>
               )}
             </div>
