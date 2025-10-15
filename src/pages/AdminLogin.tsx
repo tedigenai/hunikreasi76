@@ -5,6 +5,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { showSuccess, showError } from "@/utils/toast";
+import Logo from "@/components/Logo";
 
 const SUPER_ADMIN_EMAIL = "admin@hunikreasi.com";
 const SUPER_ADMIN_PASSWORD = "password123";
@@ -31,6 +32,9 @@ const AdminLogin = () => {
     <div className="flex min-h-[calc(100vh-128px)] items-center justify-center bg-huni-blue-pastel/10 dark:bg-background">
       <Card className="w-full max-w-md rounded-lg shadow-lg">
         <CardHeader className="text-center">
+          <div className="flex justify-center mb-4">
+            <Logo variant="horizontal" textClassName="text-3xl" iconClassName="h-10 w-10" />
+          </div>
           <CardTitle className="text-3xl font-bold text-primary">Login Super Admin</CardTitle>
           <CardDescription className="text-muted-foreground">
             Masukkan kredensial Super Admin Anda.
