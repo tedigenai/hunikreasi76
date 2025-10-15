@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useMemo } from "react";
 import { Link } from "react-router-dom";
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
@@ -32,6 +32,17 @@ const ServiceManagement = () => {
   const insertMutation = useSupabaseMutation("services", "services", "insert");
   const updateMutation = useSupabaseMutation("services", "services", "update");
   const deleteMutation = useSupabaseMutation("services", "services", "delete");
+
+  const iconOptions = useMemo(() => {
+    return availableIcons.map((iconName) => (
+      <SelectItem key={iconName} value={iconName}>
+        <div className="flex items-center">
+          {React.createElement(LucideIcons[iconName as keyof typeof LucideIcons], { className: "inline h-4 w-4 mr-2" })}
+          {iconName}
+        </div>
+      </SelectItem>
+    ));
+  }, []);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const { id, value } = e.target;
@@ -105,14 +116,7 @@ const ServiceManagement = () => {
                     <SelectValue placeholder="Pilih sebuah ikon" />
                   </SelectTrigger>
                   <SelectContent>
-                    {availableIcons.map((iconName) => (
-                      <SelectItem key={iconName} value={iconName}>
-                        <div className="flex items-center">
-                          {React.createElement(LucideIcons[iconName as keyof typeof LucideIcons], { className: "inline h-4 w-4 mr-2" })}
-                          {iconName}
-                        </div>
-                      </SelectItem>
-                    ))}
+                    {iconOptions}
                   </SelectContent>
                 </Select>
                 <p className="text-sm text-muted-foreground">

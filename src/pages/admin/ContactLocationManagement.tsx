@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useMemo } from "react";
 import { Link } from "react-router-dom";
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
@@ -9,7 +9,6 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Switch } from "@/components/ui/switch";
 import { useSupabaseQuery, useSupabaseMutation } from "@/hooks/use-supabase-data";
 import { OfficeLocation, SocialMediaLink } from "@/types";
 import { MapPin, Image, Trash2, Edit, Share2 } from "lucide-react";
@@ -46,10 +45,20 @@ const ContactLocationManagement = () => {
   // Mutations
   const locationInsert = useSupabaseMutation("office_locations", "office_locations", "insert");
   const locationUpdate = useSupabaseMutation("office_locations", "office_locations", "update");
-  const locationDelete = useSupabaseMutation("office_locations", "office_locations", "delete");
   const socialInsert = useSupabaseMutation("social_media_links", "social_media_links", "insert");
   const socialUpdate = useSupabaseMutation("social_media_links", "social_media_links", "update");
   const socialDelete = useSupabaseMutation("social_media_links", "social_media_links", "delete");
+
+  const iconOptions = useMemo(() => {
+    return availableIcons.map(iconName => (
+        <SelectItem key={iconName} value={iconName}>
+            <div className="flex items-center">
+                {React.createElement(LucideIcons[iconName as keyof typeof LucideIcons], { className: "inline h-4 w-4 mr-2" })}
+                {iconName}
+            </div>
+        </SelectItem>
+    ));
+  }, []);
 
   useEffect(() => {
     if (locations && locations.length > 0) {
@@ -163,7 +172,7 @@ const ContactLocationManagement = () => {
                   <Select value={socialForm.icon_name} onValueChange={value => setSocialForm(p => ({...p, icon_name: value}))}>
                     <SelectTrigger><SelectValue placeholder="Pilih Ikon" /></SelectTrigger>
                     <SelectContent>
-                      {availableIcons.map(icon => <SelectItem key={icon} value={icon}>{icon}</SelectItem>)}
+                      {iconOptions}
                     </SelectContent>
                   </Select>
                 </div>
