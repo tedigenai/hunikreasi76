@@ -81,6 +81,11 @@ const GlobalSettingsManagement = () => {
       const updates = [
         { key: 'site_title', value: formState.site_title || 'Huni Kreasi' },
         { key: 'logo_url', value: newLogoUrl || '/placeholder.svg' },
+        { key: 'enable_navigation_management', value: formState.enable_navigation_management || 'false' },
+        { key: 'enable_page_content_management', value: formState.enable_page_content_management || 'false' },
+        { key: 'enable_office_location_management', value: formState.enable_office_location_management || 'false' },
+        { key: 'enable_services_management', value: formState.enable_services_management || 'false' },
+        { key: 'enable_products_services_management', value: formState.enable_products_services_management || 'false' },
         { key: 'enable_users_management', value: formState.enable_users_management || 'false' },
         { key: 'enable_partners_management', value: formState.enable_partners_management || 'false' },
         { key: 'enable_transactions_management', value: formState.enable_transactions_management || 'false' },
@@ -165,6 +170,46 @@ const GlobalSettingsManagement = () => {
 
                     <h4 className="text-xl font-semibold pt-4 border-t">Pengaturan Fitur Dashboard</h4>
                     <div className="space-y-4">
+                        <div className="flex items-center justify-between">
+                            <Label htmlFor="enable_navigation_management">Manajemen Navigasi</Label>
+                            <Switch
+                                id="enable_navigation_management"
+                                checked={getSettingValue('enable_navigation_management')}
+                                onCheckedChange={(checked) => handleSwitchChange('enable_navigation_management', checked)}
+                            />
+                        </div>
+                        <div className="flex items-center justify-between">
+                            <Label htmlFor="enable_page_content_management">Manajemen Konten Halaman</Label>
+                            <Switch
+                                id="enable_page_content_management"
+                                checked={getSettingValue('enable_page_content_management')}
+                                onCheckedChange={(checked) => handleSwitchChange('enable_page_content_management', checked)}
+                            />
+                        </div>
+                        <div className="flex items-center justify-between">
+                            <Label htmlFor="enable_office_location_management">Manajemen Lokasi Kantor</Label>
+                            <Switch
+                                id="enable_office_location_management"
+                                checked={getSettingValue('enable_office_location_management')}
+                                onCheckedChange={(checked) => handleSwitchChange('enable_office_location_management', checked)}
+                            />
+                        </div>
+                        <div className="flex items-center justify-between">
+                            <Label htmlFor="enable_services_management">Manajemen Layanan</Label>
+                            <Switch
+                                id="enable_services_management"
+                                checked={getSettingValue('enable_services_management')}
+                                onCheckedChange={(checked) => handleSwitchChange('enable_services_management', checked)}
+                            />
+                        </div>
+                        <div className="flex items-center justify-between">
+                            <Label htmlFor="enable_products_services_management">Manajemen Produk & Jasa</Label>
+                            <Switch
+                                id="enable_products_services_management"
+                                checked={getSettingValue('enable_products_services_management')}
+                                onCheckedChange={(checked) => handleSwitchChange('enable_products_services_management', checked)}
+                            />
+                        </div>
                         <div className="flex items-center justify-between">
                             <Label htmlFor="enable_users_management">Manajemen Pengguna</Label>
                             <Switch

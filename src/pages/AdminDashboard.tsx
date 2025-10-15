@@ -21,6 +21,11 @@ const AdminDashboard = () => {
   }, [role, isLoading, navigate]);
 
   // Feature Flags based on settings
+  const enableNavigation = settings.enable_navigation_management === 'true';
+  const enablePageContent = settings.enable_page_content_management === 'true';
+  const enableOfficeLocation = settings.enable_office_location_management === 'true';
+  const enableServices = settings.enable_services_management === 'true';
+  const enableProductsServices = settings.enable_products_services_management === 'true';
   const enableUsers = settings.enable_users_management === 'true';
   const enablePartners = settings.enable_partners_management === 'true';
   const enableTransactions = settings.enable_transactions_management === 'true';
@@ -30,37 +35,37 @@ const AdminDashboard = () => {
       title: "Pengaturan Global", 
       description: "Kelola judul situs, logo, dan pengaturan umum lainnya.", 
       link: "/admin/global-settings",
-      enabled: true,
+      enabled: true, // This should always be enabled
     },
     { 
       title: "Manajemen Navigasi", 
       description: "Kelola tautan menu utama (Header) dan Footer.", 
       link: "/admin/navigation",
-      enabled: true,
+      enabled: enableNavigation,
     },
     { 
       title: "Manajemen Konten Halaman", 
       description: "Edit judul dan deskripsi halaman publik (Beranda, Kontak, dll).", 
       link: "/admin/page-content",
-      enabled: true,
+      enabled: enablePageContent,
     },
     { 
       title: "Manajemen Lokasi Kantor", 
       description: "Atur alamat, peta Google Maps, dan detail kantor.", 
       link: "/admin/office-location",
-      enabled: true,
+      enabled: enableOfficeLocation,
     },
     { 
       title: "Manajemen Layanan", 
       description: "Tambah, edit, dan hapus kategori layanan.", 
       link: "/admin/services",
-      enabled: true,
+      enabled: enableServices,
     },
     { 
       title: "Manajemen Produk & Jasa", 
       description: "Tambah, edit, dan hapus produk atau jasa.", 
       link: "/admin/products-services",
-      enabled: true,
+      enabled: enableProductsServices,
     },
     { 
       title: "Manajemen Pengguna", 
