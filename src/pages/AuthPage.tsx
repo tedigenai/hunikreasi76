@@ -1,10 +1,10 @@
 import React, { useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { Auth } from '@supabase/auth-ui-react';
 import { ThemeSupa } from '@supabase/auth-ui-shared';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/hooks/use-auth';
-import { Card, CardContent, CardHeader } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardFooter } from '@/components/ui/card';
 import Logo from '@/components/Logo';
 
 const AuthPage = () => {
@@ -70,6 +70,13 @@ const AuthPage = () => {
             }}
           />
         </CardContent>
+        <CardFooter className="text-center text-sm pt-4">
+            <p className="w-full">
+                <Link to="/admin-login" className="text-primary hover:underline">
+                    Login sebagai Admin?
+                </Link>
+            </p>
+        </CardFooter>
       </Card>
     </div>
   );

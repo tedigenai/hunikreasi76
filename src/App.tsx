@@ -5,7 +5,8 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import Index from "./pages/Index";
 import NotFound from "./pages/NotFound";
-import AuthPage from "./pages/AuthPage"; // Updated import
+import AuthPage from "./pages/AuthPage";
+import AdminLogin from "./pages/AdminLogin";
 import AdminDashboard from "./pages/AdminDashboard";
 import UserManagement from "./pages/admin/UserManagement";
 import PartnerManagement from "./pages/admin/PartnerManagement";
@@ -32,8 +33,8 @@ const App = () => (
         <AuthProvider>
           <Routes>
             <Route path="/" element={<Index />} />
-            <Route path="/login" element={<AuthPage />} /> {/* Updated route */}
-            {/* The /forgot-password route is now handled by AuthPage */}
+            <Route path="/login" element={<AuthPage />} />
+            <Route path="/admin-login" element={<AdminLogin />} />
             <Route path="/admin-dashboard" element={<AdminDashboard />} />
             <Route path="/admin/users" element={<UserManagement />} />
             <Route path="/admin/partners" element={<PartnerManagement />} />
