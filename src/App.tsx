@@ -14,7 +14,7 @@ import TransactionManagement from "./pages/admin/TransactionManagement";
 import ProductServiceManagement from "./pages/admin/ProductServiceManagement";
 import ServiceManagement from "./pages/admin/ServiceManagement";
 import PageContentManagement from "./pages/admin/PageContentManagement";
-import OfficeLocationManagement from "./pages/admin/OfficeLocationManagement";
+import ContactLocationManagement from "./pages/admin/ContactLocationManagement";
 import GlobalSettingsManagement from "./pages/admin/GlobalSettingsManagement";
 import NavigationManagement from "./pages/admin/NavigationManagement";
 import HeroSliderManagement from "./pages/admin/HeroSliderManagement";
@@ -43,7 +43,7 @@ const App = () => (
             <Route path="/admin/products-services" element={<ProductServiceManagement />} />
             <Route path="/admin/services" element={<ServiceManagement />} />
             <Route path="/admin/page-content" element={<PageContentManagement />} />
-            <Route path="/admin/office-location" element={<OfficeLocationManagement />} />
+            <Route path="/admin/contact-location" element={<ContactLocationManagement />} />
             <Route path="/admin/global-settings" element={<GlobalSettingsManagement />} />
             <Route path="/admin/navigation" element={<NavigationManagement />} />
             <Route path="/admin/hero-slider" element={<HeroSliderManagement />} />

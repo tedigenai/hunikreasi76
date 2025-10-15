@@ -1,0 +1,209 @@
+import React, { useState, useEffect } from "react";
+import { Link } from "react-router-dom";
+import Header from "@/components/layout/Header";
+import Footer from "@/components/layout/Footer";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Switch } from "@/components/ui/switch";
+import { useSupabaseQuery, useSupabaseMutation } from "@/hooks/use-supabase-data";
+import { OfficeLocation, SocialMediaLink } from "@/types";
+import { MapPin, Image, Trash2, Edit, Share2 } from "lucide-react";
+import * as LucideIcons from "lucide-react";
+import { supabase } from "@/integrations/supabase/client";
+import { showSuccess, showError, showLoading, dismissToast } from "@/utils/toast";
+
+// Office Location Management
+const initialLocationFormState: Omit<OfficeLocation, 'id' | 'created_at'> = {
+  name: "", address: "", google_maps_embed_url: "", description: "", image_url: "",
+};
+
+// Social Media Management
+const initialSocialFormState: Omit<SocialMediaLink, 'id' | 'created_at'> = {
+  platform_name: "", url: "", icon_name: "Link", order_index: 0, is_visible: true,
+};
+
+const ContactLocationManagement = () => {
+  // Office Location State
+  const { data: locations, isLoading: isLoadingLocations, refetch: refetchLocations } = useSupabaseQuery<OfficeLocation>("office_locations", "office_locations");
+  const [locationForm, setLocationForm] = useState<Omit<OfficeLocation, 'created_at'>>(initialLocationFormState as Omit<OfficeLocation, 'created_at'>);
+  const [currentLocationId, setCurrentLocationId] = useState<string | null>(null);
+  const [imageFile, setImageFile] = useState<File | null>(null);
+  const isEditingLocation = !!currentLocationId;
+
+  // Social Media State
+  const { data: socialLinks, isLoading: isLoadingSocials } = useSupabaseQuery<SocialMediaLink>("social_media_links", "social_media_links");
+  const [socialForm, setSocialForm] = useState<Omit<SocialMediaLink, 'created_at'>>(initialSocialFormState as Omit<SocialMediaLink, 'created_at'>);
+  const [isEditingSocial, setIsEditingSocial] = useState(false);
+
+  // Mutations
+  const locationInsert = useSupabaseMutation("office_locations", "office_locations", "insert");
+  const locationUpdate = useSupabaseMutation("office_locations", "office_locations", "update");
+  const locationDelete = useSupabaseMutation("office_locations", "office_locations", "delete");
+  const socialInsert = useSupabaseMutation("social_media_links", "social_media_links", "insert");
+  const socialUpdate = useSupabaseMutation("social_media_links", "social_media_links", "update");
+  const socialDelete = useSupabaseMutation("social_media_links", "social_media_links", "delete");
+
+  useEffect(() => {
+    if (locations && locations.length > 0) {
+      const locationData = locations[0];
+      setLocationForm(locationData);
+      setCurrentLocationId(locationData.id);
+    }
+  }, [locations]);
+
+  // Handlers for Office Location
+  const handleLocationChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+    setLocationForm(prev => ({ ...prev, [e.target.id]: e.target.value }));
+  };
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => setImageFile(e.target.files?.[0] || null);
+  const handleLocationSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const loadingToastId = showLoading("Menyimpan lokasi...");
+    try {
+      let newImageUrl = locationForm.image_url;
+      if (imageFile) {
+        const fileExt = imageFile.name.split('.').pop();
+        const fileName = `office_images/${crypto.randomUUID()}.${fileExt}`;
+        const { data, error } = await supabase.storage.from('product_media').upload(fileName, imageFile);
+        if (error) throw new Error(`Upload gagal: ${error.message}`);
+        newImageUrl = supabase.storage.from('product_media').getPublicUrl(data.path).data.publicUrl;
+      }
+      const payload = { ...locationForm, image_url: newImageUrl };
+      if (isEditingLocation) {
+        await locationUpdate.mutateAsync({ ...payload, id: currentLocationId });
+      } else {
+        await locationInsert.mutateAsync(payload);
+      }
+      refetchLocations();
+      setImageFile(null);
+      showSuccess("Lokasi berhasil disimpan!");
+    } catch (error) {
+      showError(`Gagal: ${(error as Error).message}`);
+    } finally {
+      dismissToast(loadingToastId);
+    }
+  };
+
+  // Handlers for Social Media
+  const handleSocialChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const { id, value } = e.target;
+    setSocialForm(prev => ({ ...prev, [id]: id === 'order_index' ? parseInt(value) : value }));
+  };
+  const handleSocialSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const payload = { ...socialForm };
+    if (isEditingSocial && 'id' in socialForm) {
+      socialUpdate.mutate(payload);
+    } else {
+      socialInsert.mutate(payload);
+    }
+    resetSocialForm();
+  };
+  const handleEditSocial = (item: SocialMediaLink) => {
+    setSocialForm(item);
+    setIsEditingSocial(true);
+  };
+  const handleDeleteSocial = (id: string) => {
+    if (window.confirm("Yakin ingin menghapus tautan ini?")) {
+      socialDelete.mutate({ id });
+    }
+  };
+  const resetSocialForm = () => {
+    setSocialForm(initialSocialFormState as Omit<SocialMediaLink, 'created_at'>);
+    setIsEditingSocial(false);
+  };
+
+  const availableIcons = Object.keys(LucideIcons).filter(key => /^[A-Z]/.test(key) && key !== 'createReactComponent');
+
+  return (
+    <div className="flex min-h-screen flex-col">
+      <Header />
+      <main className="flex-grow container py-8">
+        <Card className="w-full rounded-lg shadow-lg mb-8">
+          <CardHeader>
+            <CardTitle className="text-3xl font-bold text-primary flex items-center">
+                <MapPin className="h-7 w-7 mr-3" /> Manajemen Kontak & Lokasi
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-8">
+            
+            {/* Office Location Section */}
+            <div className="p-4 border rounded-md bg-muted/10">
+              <h3 className="text-2xl font-semibold mb-4 border-b pb-2">Lokasi Kantor</h3>
+              {isLoadingLocations ? <p>Memuat data lokasi...</p> : (
+                <form onSubmit={handleLocationSubmit} className="space-y-4">
+                  {/* Location form fields */}
+                  <Input id="name" value={locationForm.name} onChange={handleLocationChange} placeholder="Nama Lokasi" required />
+                  <Textarea id="address" value={locationForm.address} onChange={handleLocationChange} placeholder="Alamat Lengkap" required />
+                  <Input id="google_maps_embed_url" value={locationForm.google_maps_embed_url} onChange={handleLocationChange} placeholder="URL Embed Google Maps" required />
+                  <Textarea id="description" value={locationForm.description || ""} onChange={handleLocationChange} placeholder="Keterangan Tambahan" />
+                  <div className="grid gap-2">
+                    <Label htmlFor="imageFile"><Image className="h-4 w-4 mr-2 inline"/>Unggah Foto Kantor</Label>
+                    <Input id="imageFile" type="file" accept="image/*" onChange={handleFileChange} />
+                  </div>
+                  <Button type="submit" disabled={locationInsert.isPending || locationUpdate.isPending}>{isEditingLocation ? "Perbarui Lokasi" : "Simpan Lokasi"}</Button>
+                </form>
+              )}
+            </div>
+
+            {/* Social Media Section */}
+            <div className="p-4 border rounded-md bg-muted/10">
+              <h3 className="text-2xl font-semibold mb-4 border-b pb-2 flex items-center"><Share2 className="h-6 w-6 mr-2"/>Media Sosial</h3>
+              <form onSubmit={handleSocialSubmit} className="space-y-4 mb-6">
+                <h4 className="text-lg font-medium">{isEditingSocial ? "Edit Tautan" : "Tambah Tautan Baru"}</h4>
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                  <Input id="platform_name" value={socialForm.platform_name} onChange={handleSocialChange} placeholder="Nama Platform (e.g., Instagram)" required />
+                  <Input id="url" value={socialForm.url} onChange={handleSocialChange} placeholder="URL Lengkap" required />
+                  <Select value={socialForm.icon_name} onValueChange={value => setSocialForm(p => ({...p, icon_name: value}))}>
+                    <SelectTrigger><SelectValue placeholder="Pilih Ikon" /></SelectTrigger>
+                    <SelectContent>
+                      {availableIcons.map(icon => <SelectItem key={icon} value={icon}>{icon}</SelectItem>)}
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div className="flex items-center gap-4">
+                    <Button type="submit" disabled={socialInsert.isPending || socialUpdate.isPending}>{isEditingSocial ? "Perbarui" : "Tambah"}</Button>
+                    {isEditingSocial && <Button type="button" variant="outline" onClick={resetSocialForm}>Batal</Button>}
+                </div>
+              </form>
+
+              {isLoadingSocials ? <p>Memuat tautan media sosial...</p> : (
+                <Table>
+                  <TableHeader><TableRow><TableHead>Ikon</TableHead><TableHead>Platform</TableHead><TableHead>URL</TableHead><TableHead className="text-right">Aksi</TableHead></TableRow></TableHeader>
+                  <TableBody>
+                    {socialLinks?.map(link => {
+                      const Icon = LucideIcons[link.icon_name as keyof typeof LucideIcons] || LucideIcons.Link;
+                      return (
+                        <TableRow key={link.id}>
+                          <TableCell><Icon className="h-5 w-5"/></TableCell>
+                          <TableCell>{link.platform_name}</TableCell>
+                          <TableCell className="truncate max-w-xs">{link.url}</TableCell>
+                          <TableCell className="text-right">
+                            <Button variant="outline" size="sm" onClick={() => handleEditSocial(link)} className="mr-2"><Edit className="h-4 w-4"/></Button>
+                            <Button variant="destructive" size="sm" onClick={() => handleDeleteSocial(link.id)}><Trash2 className="h-4 w-4"/></Button>
+                          </TableCell>
+                        </TableRow>
+                      );
+                    })}
+                  </TableBody>
+                </Table>
+              )}
+            </div>
+            
+            <Button asChild className="rounded-lg px-6 py-3 text-lg mt-8">
+              <Link to="/admin-dashboard">Kembali ke Dashboard</Link>
+            </Button>
+          </CardContent>
+        </Card>
+      </main>
+      <Footer />
+    </div>
+  );
+};
+
+export default ContactLocationManagement;

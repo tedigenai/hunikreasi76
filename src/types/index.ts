@@ -70,3 +70,13 @@ export interface HeroSlide {
   is_visible: boolean;
   created_at: string;
 }
+
+export interface SocialMediaLink {
+  id: string;
+  platform_name: string;
+  url: string;
+  icon_name: string;
+  order_index: number;
+  is_visible: boolean;
+  created_at: string;
+}

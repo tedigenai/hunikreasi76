@@ -27,7 +27,7 @@ const AdminDashboard = () => {
       title: "Pengaturan Global", 
       description: "Kelola judul situs, logo, dan pengaturan umum lainnya.", 
       link: "/admin/global-settings",
-      settingKey: 'admin_show_global_settings', // Super admin only
+      settingKey: 'admin_show_global_settings',
     },
     { 
       title: "Manajemen Banner Beranda", 
@@ -42,9 +42,9 @@ const AdminDashboard = () => {
       settingKey: 'admin_show_page_content',
     },
     { 
-      title: "Manajemen Lokasi Kantor", 
-      description: "Atur alamat, peta Google Maps, dan detail kantor.", 
-      link: "/admin/office-location",
+      title: "Manajemen Kontak & Lokasi", 
+      description: "Atur alamat, peta, dan tautan media sosial.", 
+      link: "/admin/contact-location",
       settingKey: 'admin_show_office_location',
     },
     { 
@@ -81,13 +81,10 @@ const AdminDashboard = () => {
 
   const visibleDashboardItems = allDashboardItems.filter(item => {
     if (role === 'super_admin') {
-      // Super admin sees everything except what's explicitly for admin only
-      return !['admin_show_global_settings', 'admin_show_navigation'].includes(item.settingKey) || item.link === '/admin/global-settings' || item.link === '/admin/navigation';
+      return true;
     }
     if (role === 'admin') {
-      // Admin sees items based on settings
       const isVisible = settings[item.settingKey] === 'true' || settings[item.settingKey] === undefined;
-      // Admin should not see User Management if disabled, but should see others by default
       if (item.settingKey === 'admin_show_users') return settings.admin_show_users === 'true';
       return isVisible;
     }
