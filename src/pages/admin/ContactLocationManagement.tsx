@@ -11,7 +11,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useSupabaseQuery, useSupabaseMutation } from "@/hooks/use-supabase-data";
 import { OfficeLocation, SocialMediaLink } from "@/types";
-import { MapPin, Image, Trash2, Edit, Share2, Link as LinkIcon } from "lucide-react";
+import { MapPin, Image, Trash2, Edit, Share2, Link as LinkIcon, Loader2 } from "lucide-react";
 import { icons } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { showError, showLoading, dismissToast } from "@/utils/toast";
@@ -34,6 +34,7 @@ const ContactLocationManagement = () => {
   const [locationForm, setLocationForm] = useState<Omit<OfficeLocation, 'created_at'>>(initialLocationFormState as Omit<OfficeLocation, 'created_at'>);
   const [currentLocationId, setCurrentLocationId] = useState<string | null>(null);
   const [imageFile, setImageFile] = useState<File | null>(null);
+  const [isUploading, setIsUploading] = useState(false);
   const isEditingLocation = !!currentLocationId;
 
   // Social Media State
@@ -67,6 +68,10 @@ const ContactLocationManagement = () => {
       const locationData = locations[0];
       setLocationForm(locationData);
       setCurrentLocationId(locationData.id);
+    } else {
+      // If no location exists, ensure form is reset for insertion
+      setLocationForm(initialLocationFormState as Omit<OfficeLocation, 'created_at'>);
+      setCurrentLocationId(null);
     }
   }, [locations]);
 
@@ -74,12 +79,21 @@ const ContactLocationManagement = () => {
   const handleLocationChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     setLocationForm(prev => ({ ...prev, [e.target.id]: e.target.value }));
   };
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => setImageFile(e.target.files?.[0] || null);
+  
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0] || null;
+    setImageFile(file);
+  };
   
   const handleLocationSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     
-    // 1. Start loading toast for the entire process
+    if (!locationForm.name || !locationForm.address || !locationForm.google_maps_embed_url) {
+        showError("Nama, Alamat, dan URL Embed Google Maps wajib diisi.");
+        return;
+    }
+
+    setIsUploading(true);
     const loadingToastId = showLoading(isEditingLocation ? "Memperbarui lokasi..." : "Menyimpan lokasi baru...");
 
     try {
@@ -89,29 +103,35 @@ const ContactLocationManagement = () => {
         // Handle file upload
         const fileExt = imageFile.name.split('.').pop();
         const fileName = `office_images/${crypto.randomUUID()}.${fileExt}`;
-        const { data, error } = await supabase.storage.from('product_media').upload(fileName, imageFile);
+        
+        const { data, error } = await supabase.storage.from('product_media').upload(fileName, imageFile, {
+            cacheControl: '3600',
+            upsert: true, // Allow overwriting if needed, though UUID should prevent collision
+        });
+        
         if (error) throw new Error(`Upload gagal: ${error.message}`);
-        newImageUrl = supabase.storage.from('product_media').getPublicUrl(data.path).data.publicUrl;
+        
+        const { data: publicUrlData } = supabase.storage.from('product_media').getPublicUrl(data.path);
+        newImageUrl = publicUrlData.publicUrl;
       }
       
-      const payload = { ...locationForm, image_url: newImageUrl };
+      const payload = { ...locationForm, image_url: newImageUrl || undefined };
       
-      // 2. Execute database mutation using mutateAsync to wait for completion
-      if (isEditingLocation) {
+      // Execute database mutation
+      if (isEditingLocation && currentLocationId) {
         await locationUpdate.mutateAsync({ ...payload, id: currentLocationId });
       } else {
-        await locationInsert.mutateAsync(payload);
+        // For insertion, we don't pass the ID
+        const { id, ...insertPayload } = payload;
+        await locationInsert.mutateAsync(insertPayload);
       }
-      
-      // Success toast is handled by useSupabaseMutation's onSettled hook.
       
       setImageFile(null);
     } catch (error) {
-      // If an error occurs (either upload or mutation), show a specific error toast here.
       showError(`Gagal menyimpan lokasi: ${(error as Error).message}`);
     } finally {
-      // 3. Dismiss the initial loading toast regardless of success or failure
       dismissToast(loadingToastId);
+      setIsUploading(false);
     }
   };
 
@@ -143,6 +163,8 @@ const ContactLocationManagement = () => {
     setSocialForm(initialSocialFormState as Omit<SocialMediaLink, 'created_at'>);
     setIsEditingSocial(false);
   };
+  
+  const isLocationSubmitting = isUploading || locationInsert.isPending || locationUpdate.isPending;
 
   return (
     <div className="flex min-h-screen flex-col">
@@ -166,11 +188,23 @@ const ContactLocationManagement = () => {
                   <Textarea id="address" value={locationForm.address} onChange={handleLocationChange} placeholder="Alamat Lengkap" required />
                   <Input id="google_maps_embed_url" value={locationForm.google_maps_embed_url} onChange={handleLocationChange} placeholder="URL Embed Google Maps" required />
                   <Textarea id="description" value={locationForm.description || ""} onChange={handleLocationChange} placeholder="Keterangan Tambahan" />
+                  
                   <div className="grid gap-2">
                     <Label htmlFor="imageFile"><Image className="h-4 w-4 mr-2 inline"/>Unggah Foto Kantor</Label>
                     <Input id="imageFile" type="file" accept="image/*" onChange={handleFileChange} />
+                    
+                    {/* Visual feedback for current/new image */}
+                    {(locationForm.image_url && !imageFile) && (
+                        <div className="flex items-center space-x-2 text-sm text-muted-foreground">
+                            <img src={locationForm.image_url} alt="Current Office" className="h-16 w-16 object-cover rounded-md border" />
+                            <span>Foto saat ini akan dipertahankan.</span>
+                        </div>
+                    )}
+                    {imageFile && <p className="text-sm text-primary">File baru siap diunggah: {imageFile.name}</p>}
                   </div>
-                  <Button type="submit" disabled={locationInsert.isPending || locationUpdate.isPending}>
+                  
+                  <Button type="submit" disabled={isLocationSubmitting}>
+                    {isLocationSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                     {isEditingLocation ? "Perbarui Lokasi" : "Simpan Lokasi"}
                   </Button>
                 </form>
