@@ -96,7 +96,6 @@ const HeroSlider = () => {
         className={cn("absolute top-1/2 right-4 -translate-y-1/2 z-10 bg-white/30 hover:bg-white/50 text-white backdrop-blur-sm rounded-full h-10 w-10")}
       >
         <ChevronRight className="h-6 w-6" />
-      </B>
       </Button>
     </div>
   );
