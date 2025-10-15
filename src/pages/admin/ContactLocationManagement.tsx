@@ -34,7 +34,7 @@ const ContactLocationManagement = () => {
   const [locationForm, setLocationForm] = useState<Omit<OfficeLocation, 'created_at'>>(initialLocationFormState as Omit<OfficeLocation, 'created_at'>);
   const [currentLocationId, setCurrentLocationId] = useState<string | null>(null);
   const [imageFile, setImageFile] = useState<File | null>(null);
-  const [isUploading, setIsUploading] = useState(false);
+  const [isUploadingFile, setIsUploadingFile] = useState(false); // Dedicated state for file upload
   const isEditingLocation = !!currentLocationId;
 
   // Social Media State
@@ -93,14 +93,16 @@ const ContactLocationManagement = () => {
         return;
     }
 
-    setIsUploading(true);
     const actionText = isEditingLocation ? "Memperbarui lokasi..." : "Menyimpan lokasi baru...";
-    const loadingToastId = showLoading(actionText);
+    let loadingToastId: string | number | undefined;
 
     try {
       let newImageUrl = locationForm.image_url;
       
       if (imageFile) {
+        loadingToastId = showLoading("Mengunggah gambar...");
+        setIsUploadingFile(true);
+        
         // 1. Upload file
         const fileExt = imageFile.name.split('.').pop();
         const fileName = `office_images/${crypto.randomUUID()}.${fileExt}`;
@@ -114,11 +116,15 @@ const ContactLocationManagement = () => {
         
         const { data: publicUrlData } = supabase.storage.from('product_media').getPublicUrl(data.path);
         newImageUrl = publicUrlData.publicUrl;
+        
+        dismissToast(loadingToastId);
+        setIsUploadingFile(false);
       }
       
+      // 2. Execute database mutation
+      loadingToastId = showLoading(actionText);
       const payload = { ...locationForm, image_url: newImageUrl || undefined };
       
-      // 2. Execute database mutation
       if (isEditingLocation && currentLocationId) {
         await locationUpdate.mutateAsync({ ...payload, id: currentLocationId });
       } else {
@@ -126,14 +132,14 @@ const ContactLocationManagement = () => {
         await locationInsert.mutateAsync(insertPayload);
       }
       
-      showSuccess(`Lokasi berhasil di${isEditingLocation ? 'perbarui' : 'simpan'}!`);
+      // Success feedback and cleanup is handled by useSupabaseMutation onSettled
       setImageFile(null);
       
     } catch (error) {
       showError(`Gagal menyimpan lokasi: ${(error as Error).message}`);
     } finally {
-      dismissToast(loadingToastId);
-      setIsUploading(false);
+      if (loadingToastId) dismissToast(loadingToastId);
+      setIsUploadingFile(false);
     }
   };
 
@@ -174,7 +180,8 @@ const ContactLocationManagement = () => {
     setIsEditingSocial(false);
   };
   
-  const isLocationSubmitting = isUploading || locationInsert.isPending || locationUpdate.isPending || locationDelete.isPending;
+  // Combine file uploading state with mutation pending states for the button
+  const isLocationSubmitting = isUploadingFile || locationInsert.isPending || locationUpdate.isPending || locationDelete.isPending;
   const CurrentSocialIcon = icons[socialForm.icon_name as keyof typeof icons] || HelpCircle;
 
   return (
