@@ -6,24 +6,24 @@ import useEmblaCarousel from 'embla-carousel-react';
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-// Mock data for slides
+// Updated data for slides with new images
 const slides = [
   {
     title: "Bangun Rumah Hemat",
     description: "Mulai proyek impian Anda dengan anggaran yang efisien dan hasil maksimal.",
-    image: "/placeholder.svg", // Placeholder for a house construction image
+    image: "https://images.unsplash.com/photo-1580587771525-78b9dba3b914?q=80&w=2874&auto=format&fit=crop",
     link: "/contact",
   },
   {
     title: "Desain Interior Elegan",
     description: "Ciptakan ruang tamu, kamar, atau dapur yang modern dan berkelas.",
-    image: "/placeholder.svg", // Placeholder for an interior design image
+    image: "https://images.unsplash.com/photo-1618220179428-22790b461013?q=80&w=3027&auto=format&fit=crop",
     link: "/services",
   },
   {
     title: "Konsultasi Gratis",
     description: "Dapatkan saran ahli dari tim kami tanpa biaya. Wujudkan visi Anda.",
-    image: "/placeholder.svg", // Placeholder for a consultation image
+    image: "https://images.unsplash.com/photo-1556761175-5973dc0f32e7?q=80&w=3132&auto=format&fit=crop",
     link: "/contact",
   },
 ];
@@ -96,6 +96,7 @@ const HeroSlider = () => {
         className={cn("absolute top-1/2 right-4 -translate-y-1/2 z-10 bg-white/30 hover:bg-white/50 text-white backdrop-blur-sm rounded-full h-10 w-10")}
       >
         <ChevronRight className="h-6 w-6" />
+      </B>
       </Button>
     </div>
   );
