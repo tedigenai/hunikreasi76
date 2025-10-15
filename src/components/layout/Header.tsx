@@ -7,26 +7,27 @@ import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import Logo from "@/components/Logo";
 import { useSupabaseQuery } from "@/hooks/use-supabase-data";
 import { NavigationLink } from "@/types";
-import { useAuth } from "@/hooks/use-auth"; // Import useAuth
+import { useAuth } from "@/hooks/use-auth";
+import { useAppSettings } from "@/hooks/use-app-settings";
 
 const Header = () => {
   const isMobile = useIsMobile();
   const navigate = useNavigate();
-  const location = useLocation();
-  const { user, role, signOut } = useAuth(); // Use useAuth hook
+  const { user, role, signOut } = useAuth();
+  const { settings } = useAppSettings();
 
-  // Fetch dynamic navigation links
   const { data: links } = useSupabaseQuery<NavigationLink>("navigation_links", "navigation_links");
 
   const headerLinks = links
-    ?.filter(link => link.position === 'header' && link.is_visible)
+    ?.filter(link => {
+      if (link.path === '/services' && settings.feature_show_services === 'false') return false;
+      if (link.path === '/portfolio' && settings.feature_show_portfolio === 'false') return false;
+      return link.position === 'header' && link.is_visible;
+    })
     .sort((a, b) => a.order_index - b.order_index) || [];
 
   const handleLogout = async () => {
     await signOut();
-    // Clear temporary local storage roles if they exist (legacy cleanup)
-    localStorage.removeItem("isLoggedIn");
-    localStorage.removeItem("userRole");
     navigate("/login");
   };
 

@@ -10,10 +10,10 @@ import * as LucideIcons from "lucide-react";
 import HeroSlider from "@/components/HeroSlider";
 import QuickActions from "@/components/QuickActions";
 import { Palette, LayoutGrid, Zap, TreePine } from "lucide-react";
+import { useAppSettings } from "@/hooks/use-app-settings";
 
 const LOCAL_STORAGE_KEY = "huni_kreasi_products_services";
 
-// Mock data for Popular Categories
 const popularCategories = [
   { icon: Palette, name: "Pengecatan Dinding", description: "Layanan cat interior dan eksterior profesional.", color: "text-red-500" },
   { icon: LayoutGrid, name: "Pemasangan Plafon", description: "Desain dan instalasi plafon modern dan minimalis.", color: "text-blue-500" },
@@ -22,21 +22,15 @@ const popularCategories = [
 ];
 
 const Index = () => {
-  // Fetch dynamic services from Supabase
+  const { settings } = useAppSettings();
   const { data: services, isLoading: isLoadingServices } = useSupabaseQuery<Service>("services", "services");
-  
-  // Fetch dynamic page content (Hero section) - We keep this for general page content if needed later
-  const { data: pages } = useSupabaseQuery<PageContent>("pages", "pages");
-  const homePageContent = pages?.find(p => p.slug === 'home');
-
   const [featuredProductsServices, setFeaturedProductsServices] = useState<ProductService[]>([]);
 
   useEffect(() => {
     const storedItems = localStorage.getItem(LOCAL_STORAGE_KEY);
     if (storedItems) {
       const allItems: ProductService[] = JSON.parse(storedItems);
-      // Display latest 3 items as featured
-      setFeaturedProductsServices(allItems.slice(-3).reverse()); // Reverse to show latest first
+      setFeaturedProductsServices(allItems.slice(-3).reverse());
     }
   }, []);
 
@@ -44,14 +38,9 @@ const Index = () => {
     <div className="flex min-h-screen flex-col">
       <Header />
       <main className="flex-grow">
-        
-        {/* 1. Hero Section / Banner Promosi (Slider) */}
         <HeroSlider />
-
-        {/* 2. Quick Actions Menu */}
         <QuickActions />
 
-        {/* 3. Kategori Populer Section (New) */}
         <section className="container py-16 bg-muted/20 dark:bg-muted/30">
           <h2 className="mb-12 text-4xl font-bold text-center text-primary dark:text-foreground">
             Kategori Populer
@@ -78,39 +67,39 @@ const Index = () => {
           </div>
         </section>
 
-        {/* 4. Kategori Layanan Section (Dynamic Content - Existing, moved down) */}
-        <section className="container py-16">
-          <h2 className="mb-12 text-4xl font-bold text-center text-primary dark:text-foreground">
-            Semua Layanan Kami
-          </h2>
-          {isLoadingServices ? (
-            <div className="text-center text-lg text-muted-foreground">Memuat layanan...</div>
-          ) : services && services.length > 0 ? (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-8">
-              {services.map((category) => {
-                const IconComponent = LucideIcons[category.icon_name as keyof typeof LucideIcons] || LucideIcons.HelpCircle;
-                return (
-                  <Card key={category.id} className="flex flex-col items-center text-center p-6 rounded-xl shadow-md hover:shadow-lg transition-shadow duration-300 bg-huni-white dark:bg-card">
-                    <div className="p-4 rounded-full bg-huni-blue-pastel/20 dark:bg-huni-blue-pastel-dark/20 mb-4">
-                      <IconComponent className="h-10 w-10 text-primary dark:text-huni-blue-pastel" />
-                    </div>
-                    <CardTitle className="text-xl font-semibold mb-2 text-primary dark:text-foreground">
-                      {category.name}
-                    </CardTitle>
-                    <CardContent className="text-muted-foreground p-0">
-                      <p>{category.description}</p>
-                    </CardContent>
-                  </Card>
-                );
-              })}
-            </div>
-          ) : (
-            <p className="text-center text-lg text-muted-foreground">Belum ada layanan yang ditambahkan oleh admin.</p>
-          )}
-        </section>
+        {settings.feature_show_services === 'true' && (
+          <section className="container py-16">
+            <h2 className="mb-12 text-4xl font-bold text-center text-primary dark:text-foreground">
+              Semua Layanan Kami
+            </h2>
+            {isLoadingServices ? (
+              <div className="text-center text-lg text-muted-foreground">Memuat layanan...</div>
+            ) : services && services.length > 0 ? (
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-8">
+                {services.map((category) => {
+                  const IconComponent = LucideIcons[category.icon_name as keyof typeof LucideIcons] || LucideIcons.HelpCircle;
+                  return (
+                    <Card key={category.id} className="flex flex-col items-center text-center p-6 rounded-xl shadow-md hover:shadow-lg transition-shadow duration-300 bg-huni-white dark:bg-card">
+                      <div className="p-4 rounded-full bg-huni-blue-pastel/20 dark:bg-huni-blue-pastel-dark/20 mb-4">
+                        <IconComponent className="h-10 w-10 text-primary dark:text-huni-blue-pastel" />
+                      </div>
+                      <CardTitle className="text-xl font-semibold mb-2 text-primary dark:text-foreground">
+                        {category.name}
+                      </CardTitle>
+                      <CardContent className="text-muted-foreground p-0">
+                        <p>{category.description}</p>
+                      </CardContent>
+                    </Card>
+                  );
+                })}
+              </div>
+            ) : (
+              <p className="text-center text-lg text-muted-foreground">Belum ada layanan yang ditambahkan oleh admin.</p>
+            )}
+          </section>
+        )}
 
-        {/* 5. Featured Products/Services Section (Existing) */}
-        {featuredProductsServices.length > 0 && (
+        {settings.feature_show_portfolio === 'true' && featuredProductsServices.length > 0 && (
           <section className="container py-16 bg-muted/20 dark:bg-muted/30">
             <h2 className="mb-12 text-4xl font-bold text-center text-primary dark:text-foreground">
               Proyek Terbaru Kami
@@ -151,7 +140,6 @@ const Index = () => {
           </section>
         )}
 
-        {/* 6. CTA Section (Existing) */}
         <section className="container py-16 text-center">
           <h2 className="text-3xl font-bold text-primary dark:text-foreground mb-4">
             Siap Memulai Proyek Anda?

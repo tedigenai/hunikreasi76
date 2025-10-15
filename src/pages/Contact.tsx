@@ -6,10 +6,12 @@ import { useSupabaseQuery } from "@/hooks/use-supabase-data";
 import { PageContent, OfficeLocation } from "@/types";
 import { Mail, Phone, MapPin, ExternalLink } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { useAppSettings } from "@/hooks/use-app-settings";
 
 const Contact = () => {
+  const { settings } = useAppSettings();
   const { data: pages } = useSupabaseQuery<PageContent>("pages", "pages");
-  const { data: locations, isLoading: isLoadingLocations } = useSupabaseQuery<OfficeLocation>("office_locations", "office_locations");
+  const { data: locations } = useSupabaseQuery<OfficeLocation>("office_locations", "office_locations");
   
   const contactPageContent = pages?.find(p => p.slug === 'contact');
   const officeLocation = locations?.[0];
@@ -17,7 +19,6 @@ const Contact = () => {
   const title = contactPageContent?.title || "Hubungi Kami";
   const content = contactPageContent?.content || "Kami siap membantu Anda mewujudkan proyek impian. Silakan hubungi kami melalui informasi di bawah ini.";
 
-  // Static/Fallback Contact Info
   const staticEmail = "info@hunikreasi.com";
   const staticPhone = "+62 812 3456 7890";
   const staticAddress = "Jl. Kreasi Indah No. 10, Jakarta";
@@ -25,10 +26,7 @@ const Contact = () => {
   const addressDisplay = officeLocation?.address || staticAddress;
   const locationName = officeLocation?.name || "Lokasi Kantor Utama";
 
-  // Function to extract clickable URL from embed URL (if possible)
   const getClickableMapUrl = (embedUrl: string) => {
-    // Google Maps embed URLs often contain a link to the full map in the 'q' parameter or similar.
-    // Since we only store the iframe src, we'll try to construct a basic search link.
     if (officeLocation?.address) {
         return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(officeLocation.address)}`;
     }
@@ -62,8 +60,7 @@ const Contact = () => {
           </Card>
         </div>
 
-        {/* Google Maps Section */}
-        {officeLocation && (officeLocation.google_maps_embed_url || officeLocation.image_url) && (
+        {settings.feature_show_contact_map === 'true' && officeLocation && (officeLocation.google_maps_embed_url || officeLocation.image_url) && (
             <section className="mt-12">
                 <h2 className="text-3xl font-bold text-primary dark:text-foreground mb-6 text-center">
                     {locationName}

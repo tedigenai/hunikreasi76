@@ -6,6 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Switch } from "@/components/ui/switch";
 import { useAppSettings, useUpdateSetting } from "@/hooks/use-app-settings";
 import { Settings, Image } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
@@ -29,6 +30,10 @@ const GlobalSettingsManagement = () => {
     setFormState((prev) => ({ ...prev, [id]: value }));
   };
 
+  const handleSwitchChange = (key: string, checked: boolean) => {
+    setFormState((prev) => ({ ...prev, [key]: checked ? 'true' : 'false' }));
+  };
+
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0] || null;
     setLogoFile(file);
@@ -36,36 +41,22 @@ const GlobalSettingsManagement = () => {
 
   const uploadFile = async (file: File): Promise<string | null> => {
     if (!file) return null;
-
     const fileExt = file.name.split('.').pop();
     const fileName = `logos/${crypto.randomUUID()}.${fileExt}`;
-
-    const { data, error } = await supabase.storage
-      .from('product_media') // Reusing existing bucket
-      .upload(fileName, file, {
-        cacheControl: '3600',
-        upsert: true,
-      });
-
+    const { data, error } = await supabase.storage.from('product_media').upload(fileName, file, { cacheControl: '3600', upsert: true });
     if (error) {
       console.error("Upload error:", error);
       throw new Error(`Gagal mengunggah file: ${error.message}`);
     }
-
-    const { data: publicUrlData } = supabase.storage
-      .from('product_media')
-      .getPublicUrl(data.path);
-
+    const { data: publicUrlData } = supabase.storage.from('product_media').getPublicUrl(data.path);
     return publicUrlData.publicUrl;
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     const loadingToastId = showLoading("Memperbarui pengaturan global...");
-
     try {
       let newLogoUrl = formState.logo_url;
-
       if (logoFile) {
         newLogoUrl = await uploadFile(logoFile);
         if (!newLogoUrl) throw new Error("Gagal mengunggah logo.");
@@ -74,6 +65,9 @@ const GlobalSettingsManagement = () => {
       const updates = [
         { key: 'site_title', value: formState.site_title || 'Huni Kreasi' },
         { key: 'logo_url', value: newLogoUrl || '/placeholder.svg' },
+        { key: 'feature_show_services', value: formState.feature_show_services || 'true' },
+        { key: 'feature_show_portfolio', value: formState.feature_show_portfolio || 'true' },
+        { key: 'feature_show_contact_map', value: formState.feature_show_contact_map || 'true' },
       ];
 
       for (const update of updates) {
@@ -83,13 +77,16 @@ const GlobalSettingsManagement = () => {
       refetch();
       setLogoFile(null);
       showSuccess("Pengaturan global berhasil disimpan!");
-
     } catch (error) {
       console.error(error);
       showError(`Terjadi kesalahan saat menyimpan data: ${(error as Error).message}`);
     } finally {
       dismissToast(loadingToastId);
     }
+  };
+
+  const getSettingValue = (key: string, defaultValue: string = 'true') => {
+    return formState[key] === 'true' || formState[key] === 'false' ? formState[key] === 'true' : defaultValue === 'true';
   };
 
   return (
@@ -104,7 +101,7 @@ const GlobalSettingsManagement = () => {
           </CardHeader>
           <CardContent className="space-y-6">
             <p className="text-lg text-muted-foreground">
-              Kelola elemen global aplikasi seperti judul situs dan logo.
+              Kelola elemen global dan aktifkan/nonaktifkan fitur yang tampil di situs publik.
             </p>
             
             {isLoading ? (
@@ -112,43 +109,40 @@ const GlobalSettingsManagement = () => {
             ) : (
                 <form onSubmit={handleSubmit} className="space-y-6 p-4 border rounded-md bg-muted/10">
                     <h4 className="text-xl font-semibold mb-4">Pengaturan Branding</h4>
-                    
                     <div className="grid gap-2">
                         <Label htmlFor="site_title">Judul Situs (Teks Logo)</Label>
-                        <Input 
-                            id="site_title" 
-                            value={formState.site_title || ''} 
-                            onChange={handleChange} 
-                            required 
-                            placeholder="Huni Kreasi"
-                        />
+                        <Input id="site_title" value={formState.site_title || ''} onChange={handleChange} required placeholder="Huni Kreasi" />
                     </div>
-
                     <div className="grid gap-2">
-                        <Label htmlFor="logo_url" className="flex items-center">
-                            <Image className="h-4 w-4 mr-2" /> Unggah Logo (Ganti Gambar)
-                        </Label>
-                        <Input 
-                            id="logo_file" 
-                            type="file" 
-                            accept="image/*" 
-                            onChange={handleFileChange} 
-                        />
+                        <Label htmlFor="logo_url" className="flex items-center"><Image className="h-4 w-4 mr-2" /> Unggah Logo</Label>
+                        <Input id="logo_file" type="file" accept="image/*" onChange={handleFileChange} />
                         {formState.logo_url && !logoFile && (
                             <div className="flex items-center space-x-2 text-sm text-muted-foreground">
                                 <img src={formState.logo_url} alt="Current Logo" className="h-16 w-16 object-contain rounded-md border" />
                                 <span>Logo saat ini akan dipertahankan.</span>
                             </div>
                         )}
-                        {logoFile && (
-                            <p className="text-sm text-primary">File baru siap diunggah: {logoFile.name}</p>
-                        )}
+                        {logoFile && <p className="text-sm text-primary">File baru siap diunggah: {logoFile.name}</p>}
+                    </div>
+
+                    <h4 className="text-xl font-semibold pt-4 border-t">Pengaturan Tampilan Fitur Publik</h4>
+                    <div className="space-y-4">
+                        <div className="flex items-center justify-between p-2 rounded-md hover:bg-muted/50">
+                            <Label htmlFor="feature_show_services">Tampilkan Halaman & Menu Layanan</Label>
+                            <Switch id="feature_show_services" checked={getSettingValue('feature_show_services')} onCheckedChange={(checked) => handleSwitchChange('feature_show_services', checked)} />
+                        </div>
+                        <div className="flex items-center justify-between p-2 rounded-md hover:bg-muted/50">
+                            <Label htmlFor="feature_show_portfolio">Tampilkan Halaman & Menu Portofolio</Label>
+                            <Switch id="feature_show_portfolio" checked={getSettingValue('feature_show_portfolio')} onCheckedChange={(checked) => handleSwitchChange('feature_show_portfolio', checked)} />
+                        </div>
+                        <div className="flex items-center justify-between p-2 rounded-md hover:bg-muted/50">
+                            <Label htmlFor="feature_show_contact_map">Tampilkan Peta & Lokasi di Halaman Kontak</Label>
+                            <Switch id="feature_show_contact_map" checked={getSettingValue('feature_show_contact_map')} onCheckedChange={(checked) => handleSwitchChange('feature_show_contact_map', checked)} />
+                        </div>
                     </div>
 
                     <div className="flex gap-4 pt-4">
-                        <Button type="submit" className="rounded-lg px-6 py-3 text-lg" disabled={updateMutation.isPending}>
-                          Perbarui Pengaturan
-                        </Button>
+                        <Button type="submit" className="rounded-lg px-6 py-3 text-lg" disabled={updateMutation.isPending}>Perbarui Pengaturan</Button>
                     </div>
                 </form>
             )}
