@@ -30,7 +30,7 @@ const availableIcons = Object.keys(icons);
 
 const ContactLocationManagement = () => {
   // Office Location State
-  const { data: locations, isLoading: isLoadingLocations, refetch: refetchLocations } = useSupabaseQuery<OfficeLocation>("office_locations", "office_locations");
+  const { data: locations, isLoading: isLoadingLocations } = useSupabaseQuery<OfficeLocation>("office_locations", "office_locations");
   const [locationForm, setLocationForm] = useState<Omit<OfficeLocation, 'created_at'>>(initialLocationFormState as Omit<OfficeLocation, 'created_at'>);
   const [currentLocationId, setCurrentLocationId] = useState<string | null>(null);
   const [imageFile, setImageFile] = useState<File | null>(null);
@@ -43,7 +43,6 @@ const ContactLocationManagement = () => {
   const [isEditingSocial, setIsEditingSocial] = useState(false);
 
   // Mutations
-  // We use the raw mutation function here to handle the file upload sequence manually
   const locationInsert = useSupabaseMutation("office_locations", "office_locations", "insert");
   const locationUpdate = useSupabaseMutation("office_locations", "office_locations", "update");
   const socialInsert = useSupabaseMutation("social_media_links", "social_media_links", "insert");
@@ -94,9 +93,9 @@ const ContactLocationManagement = () => {
         return;
     }
 
-    setIsUploading(true);
     const actionText = isEditingLocation ? "Memperbarui lokasi..." : "Menyimpan lokasi baru...";
     const loadingToastId = showLoading(actionText);
+    setIsUploading(true); // Start uploading/mutation indicator
 
     try {
       let newImageUrl = locationForm.image_url;
@@ -121,6 +120,7 @@ const ContactLocationManagement = () => {
       
       // 2. Execute database mutation
       if (isEditingLocation && currentLocationId) {
+        // Use mutateAsync to wait for the result before showing success
         await locationUpdate.mutateAsync({ ...payload, id: currentLocationId });
       } else {
         // For insertion, we don't pass the ID
@@ -131,13 +131,12 @@ const ContactLocationManagement = () => {
       // 3. Success feedback and cleanup
       showSuccess(`Lokasi berhasil di${isEditingLocation ? 'perbarui' : 'simpan'}!`);
       setImageFile(null);
-      refetchLocations(); // Manually refetch to update state immediately
       
     } catch (error) {
       showError(`Gagal menyimpan lokasi: ${(error as Error).message}`);
     } finally {
       dismissToast(loadingToastId);
-      setIsUploading(false);
+      setIsUploading(false); // Stop uploading/mutation indicator
     }
   };
 
@@ -170,6 +169,7 @@ const ContactLocationManagement = () => {
     setIsEditingSocial(false);
   };
   
+  // Combine local uploading state with mutation pending states
   const isLocationSubmitting = isUploading || locationInsert.isPending || locationUpdate.isPending;
 
   return (
