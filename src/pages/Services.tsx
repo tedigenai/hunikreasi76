@@ -49,7 +49,7 @@ const Services = () => {
               })}
             </div>
           ) : (
-            <p className="text-center text-lg text-muted-foreground mb-16">Belum ada layanan yang tersedia saat ini.</p>
+            null
           )}
         </div>
         
