@@ -27,8 +27,8 @@ const ProductServiceManagement = () => {
     title: "",
     description: "",
     price: "",
-    imageUrl: "",
-    videoUrl: "",
+    image_url: "", // Updated
+    video_url: "", // Updated
   });
   const [isEditing, setIsEditing] = useState(false);
 
@@ -86,8 +86,8 @@ const ProductServiceManagement = () => {
     const loadingToastId = showLoading(isEditing ? "Memperbarui produk/jasa..." : "Menambahkan produk/jasa...");
 
     try {
-        let newImageUrl = formState.imageUrl;
-        let newVideoUrl = formState.videoUrl;
+        let newImageUrl = formState.image_url; // Updated
+        let newVideoUrl = formState.video_url; // Updated
 
         if (imageFile) {
             newImageUrl = await uploadFile(imageFile, 'images');
@@ -101,8 +101,8 @@ const ProductServiceManagement = () => {
 
         const payload = {
             ...formState,
-            imageUrl: newImageUrl || undefined,
-            videoUrl: newVideoUrl || undefined,
+            image_url: newImageUrl || undefined, // Updated
+            video_url: newVideoUrl || undefined, // Updated
         };
 
         if (isEditing) {
@@ -140,8 +140,8 @@ const ProductServiceManagement = () => {
       title: "",
       description: "",
       price: "",
-      imageUrl: "",
-      videoUrl: "",
+      image_url: "", // Updated
+      video_url: "", // Updated
     });
     setIsEditing(false);
     setImageFile(null);
@@ -175,22 +175,22 @@ const ProductServiceManagement = () => {
               </div>
               
               <div className="grid gap-2">
-                <Label htmlFor="imageFile">Unggah Gambar {isEditing && formState.imageUrl && "(Ganti Gambar)"}</Label>
+                <Label htmlFor="imageFile">Unggah Gambar {isEditing && formState.image_url && "(Ganti Gambar)"}</Label>
                 <Input id="imageFile" type="file" accept="image/*" onChange={(e) => handleFileChange(e, 'image')} />
-                {isEditing && formState.imageUrl && !imageFile && (
+                {isEditing && formState.image_url && !imageFile && (
                     <div className="flex items-center space-x-2 text-sm text-muted-foreground">
-                        <img src={formState.imageUrl} alt="Current" className="h-12 w-12 object-cover rounded-md border" />
+                        <img src={formState.image_url} alt="Current" className="h-12 w-12 object-cover rounded-md border" />
                         <span>Gambar saat ini akan dipertahankan.</span>
                     </div>
                 )}
               </div>
 
               <div className="grid gap-2">
-                <Label htmlFor="videoFile">Unggah Video {isEditing && formState.videoUrl && "(Ganti Video)"}</Label>
+                <Label htmlFor="videoFile">Unggah Video {isEditing && formState.video_url && "(Ganti Video)"}</Label>
                 <Input id="videoFile" type="file" accept="video/*" onChange={(e) => handleFileChange(e, 'video')} />
-                {isEditing && formState.videoUrl && !videoFile && (
+                {isEditing && formState.video_url && !videoFile && (
                     <div className="flex items-center space-x-2 text-sm text-muted-foreground">
-                        <video src={formState.videoUrl} controls className="h-12 w-20 object-cover rounded-md border" />
+                        <video src={formState.video_url} controls className="h-12 w-20 object-cover rounded-md border" />
                         <span>Video saat ini akan dipertahankan.</span>
                     </div>
                 )}
@@ -229,13 +229,13 @@ const ProductServiceManagement = () => {
                         <TableCell>{item.price}</TableCell>
                         <TableCell>
                           <div className="flex space-x-2">
-                            {item.imageUrl && (
-                              <img src={item.imageUrl} alt={item.title} className="h-12 w-12 object-cover rounded-md border" />
+                            {item.image_url && (
+                              <img src={item.image_url} alt={item.title} className="h-12 w-12 object-cover rounded-md border" />
                             )}
-                            {item.videoUrl && (
-                              <video src={item.videoUrl} controls className="h-12 w-20 object-cover rounded-md border" />
+                            {item.video_url && (
+                              <video src={item.video_url} controls className="h-12 w-20 object-cover rounded-md border" />
                             )}
-                            {!item.imageUrl && !item.videoUrl && <span>Tidak ada media</span>}
+                            {!item.image_url && !item.video_url && <span>Tidak ada media</span>}
                           </div>
                         </TableCell>
                         <TableCell className="text-right">

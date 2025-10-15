@@ -3,8 +3,8 @@ export interface ProductService {
   title: string;
   description: string;
   price: string; // Store as string for flexibility (e.g., "Rp 1.000.000")
-  imageUrl?: string;
-  videoUrl?: string;
+  image_url?: string; // Changed from imageUrl
+  video_url?: string; // Changed from videoUrl
   created_at: string;
 }
 

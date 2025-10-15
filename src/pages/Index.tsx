@@ -104,10 +104,10 @@ const Index = () => {
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
                 {featuredProductsServices.map((item) => (
                   <Card key={item.id} className="overflow-hidden rounded-lg shadow-md hover:shadow-lg transition-shadow duration-300">
-                    {item.videoUrl ? (
-                      <video src={item.videoUrl} controls className="w-full h-48 object-cover" />
-                    ) : item.imageUrl ? (
-                      <img src={item.imageUrl} alt={item.title} className="w-full h-48 object-cover" />
+                    {item.video_url ? (
+                      <video src={item.video_url} controls className="w-full h-48 object-cover" />
+                    ) : item.image_url ? (
+                      <img src={item.image_url} alt={item.title} className="w-full h-48 object-cover" />
                     ) : (
                       <div className="w-full h-48 bg-gray-200 flex items-center justify-center text-gray-500">
                         Tidak ada media
