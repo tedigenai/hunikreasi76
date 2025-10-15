@@ -6,27 +6,49 @@ import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { showSuccess, showError } from "@/utils/toast";
 import Logo from "@/components/Logo";
+import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/hooks/use-auth";
 
 const SUPER_ADMIN_EMAIL = "admin@hunikreasi.com";
-const SUPER_ADMIN_PASSWORD = "password123";
 
 const AdminLogin = () => {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const navigate = useNavigate();
+  const { fetchUserRole } = useAuth();
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    // --- LOGIKA OTENTIKASI SEMENTARA UNTUK SUPER ADMIN ---
-    if (email === SUPER_ADMIN_EMAIL && password === SUPER_ADMIN_PASSWORD) {
-      localStorage.setItem("isLoggedIn", "true"); 
-      localStorage.setItem("userRole", "admin"); // Set role to admin
-      showSuccess("Login berhasil! Selamat datang, Super Admin.");
-      navigate("/admin-dashboard");
-    } else {
-      showError("Email atau kata sandi Super Admin salah. Silakan coba lagi.");
+    setIsSubmitting(true);
+
+    if (email !== SUPER_ADMIN_EMAIL) {
+        showError("Email ini bukan untuk Super Admin. Silakan gunakan halaman Login Pengguna.");
+        setIsSubmitting(false);
+        return;
     }
-    // --- AKHIR LOGIKA OTENTIKASI SEMENTARA ---
+
+    const { data, error } = await supabase.auth.signInWithPassword({
+      email,
+      password,
+    });
+
+    if (error) {
+      showError(`Login gagal: ${error.message}`);
+    } else if (data.user) {
+      // Check if the user is indeed the Super Admin
+      const role = await fetchUserRole(data.user.id);
+      
+      if (role === 'super_admin') {
+        showSuccess("Login berhasil! Selamat datang, Super Admin.");
+        navigate("/admin-dashboard");
+      } else {
+        // If they logged in but their role isn't super_admin (shouldn't happen if setup is correct)
+        await supabase.auth.signOut();
+        showError("Akses ditolak. Akun ini bukan Super Admin.");
+      }
+    }
+    setIsSubmitting(false);
   };
 
   return (
@@ -58,7 +80,6 @@ const AdminLogin = () => {
             <div className="grid gap-2">
               <div className="flex items-center justify-between">
                 <Label htmlFor="password">Kata Sandi</Label>
-                {/* Admin forgot password might be a different flow or not needed */}
                 <Link to="/forgot-password" className="text-sm text-primary hover:underline">
                   Lupa kata sandi?
                 </Link>
@@ -72,8 +93,8 @@ const AdminLogin = () => {
                 onChange={(e) => setPassword(e.target.value)}
               />
             </div>
-            <Button type="submit" className="w-full rounded-lg py-3 text-lg">
-              Login Admin
+            <Button type="submit" className="w-full rounded-lg py-3 text-lg" disabled={isSubmitting}>
+              {isSubmitting ? "Memproses..." : "Login Admin"}
             </Button>
           </form>
           <div className="mt-6 text-center text-sm text-muted-foreground">

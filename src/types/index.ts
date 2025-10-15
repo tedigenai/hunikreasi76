@@ -41,11 +41,21 @@ export interface AppSetting {
 }
 
 export interface NavigationLink {
-  id: string;
+  id: string: string;
   label: string;
   path: string;
   position: 'header' | 'footer';
   order_index: number;
   is_visible: boolean;
   created_at: string;
+}
+
+export type UserRole = 'super_admin' | 'admin' | 'partner' | 'user';
+
+export interface UserProfile {
+  id: string; // auth.users ID
+  email: string;
+  role: UserRole;
+  created_at: string;
+  last_sign_in_at: string;
 }

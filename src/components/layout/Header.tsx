@@ -4,16 +4,16 @@ import { Button } from "@/components/ui/button";
 import { Menu, LayoutDashboard } from "lucide-react";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
-import { showSuccess } from "@/utils/toast";
 import Logo from "@/components/Logo";
 import { useSupabaseQuery } from "@/hooks/use-supabase-data";
 import { NavigationLink } from "@/types";
+import { useAuth } from "@/hooks/use-auth"; // Import useAuth
 
 const Header = () => {
   const isMobile = useIsMobile();
   const navigate = useNavigate();
   const location = useLocation();
-  const [userRole, setUserRole] = useState<string | null>(null);
+  const { user, role, signOut } = useAuth(); // Use useAuth hook
 
   // Fetch dynamic navigation links
   const { data: links } = useSupabaseQuery<NavigationLink>("navigation_links", "navigation_links");
@@ -22,16 +22,11 @@ const Header = () => {
     ?.filter(link => link.position === 'header' && link.is_visible)
     .sort((a, b) => a.order_index - b.order_index) || [];
 
-  useEffect(() => {
-    const role = localStorage.getItem("userRole");
-    setUserRole(role);
-  }, [location.pathname]);
-
-  const handleLogout = () => {
+  const handleLogout = async () => {
+    await signOut();
+    // Clear temporary local storage roles if they exist (legacy cleanup)
     localStorage.removeItem("isLoggedIn");
     localStorage.removeItem("userRole");
-    setUserRole(null);
-    showSuccess("Anda telah logout.");
     navigate("/login");
   };
 
@@ -49,7 +44,7 @@ const Header = () => {
     </>
   );
 
-  const adminDashboardButton = userRole === 'admin' ? (
+  const adminDashboardButton = (role === 'admin' || role === 'super_admin') ? (
     <Link to="/admin-dashboard">
       <Button variant="secondary" className="rounded-lg px-4 py-3 text-lg flex items-center space-x-2">
         <LayoutDashboard className="h-5 w-5" />
@@ -58,7 +53,7 @@ const Header = () => {
     </Link>
   ) : null;
 
-  const authButton = userRole ? (
+  const authButton = user ? (
     <Button onClick={handleLogout} className="rounded-lg px-6 py-3 text-lg">
       Logout
     </Button>

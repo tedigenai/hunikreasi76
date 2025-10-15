@@ -1,21 +1,24 @@
-import React from "react";
+import React, { useEffect } from "react";
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { useNavigate, Link } from "react-router-dom";
-import { showSuccess } from "@/utils/toast";
 import { useAppSettings } from "@/hooks/use-app-settings";
+import { useAuth } from "@/hooks/use-auth";
+import { showSuccess, showError } from "@/utils/toast";
 
 const AdminDashboard = () => {
   const navigate = useNavigate();
   const { settings } = useAppSettings();
+  const { role, isLoading } = useAuth();
 
-  const handleLogout = () => {
-    localStorage.removeItem("isLoggedIn"); // Clear login status
-    showSuccess("Anda telah logout.");
-    navigate("/login"); // Mengarahkan ke UserLogin setelah logout
-  };
+  useEffect(() => {
+    if (!isLoading && role !== 'admin' && role !== 'super_admin') {
+      showError("Akses ditolak. Anda harus login sebagai Admin atau Super Admin.");
+      navigate("/login");
+    }
+  }, [role, isLoading, navigate]);
 
   // Feature Flags based on settings
   const enableUsers = settings.enable_users_management === 'true';
@@ -79,17 +82,27 @@ const AdminDashboard = () => {
     },
   ];
 
+  if (isLoading || (!role && !isLoading)) {
+    return (
+      <div className="flex min-h-screen items-center justify-center">
+        <p>Memuat...</p>
+      </div>
+    );
+  }
+
   return (
     <div className="flex min-h-screen flex-col">
       <Header />
       <main className="flex-grow container py-8">
         <Card className="w-full rounded-lg shadow-lg">
           <CardHeader>
-            <CardTitle className="text-3xl font-bold text-primary">Selamat Datang, Super Admin!</CardTitle>
+            <CardTitle className="text-3xl font-bold text-primary">
+              Selamat Datang, {role === 'super_admin' ? 'Super Admin' : 'Admin'}!
+            </CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
             <p className="text-lg text-muted-foreground">
-              Ini adalah dashboard Super Admin Anda. Di sini Anda dapat mengelola seluruh aktivitas aplikasi.
+              Ini adalah dashboard {role === 'super_admin' ? 'Super Admin' : 'Admin'} Anda. Di sini Anda dapat mengelola seluruh aktivitas aplikasi.
             </p>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
               {dashboardItems.filter(item => item.enabled).map((item, index) => (

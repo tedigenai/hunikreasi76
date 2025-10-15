@@ -6,33 +6,41 @@ import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { showSuccess, showError } from "@/utils/toast";
 import Logo from "@/components/Logo";
+import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/hooks/use-auth";
 
 const SUPER_ADMIN_EMAIL = "admin@hunikreasi.com";
 
 const UserLogin = () => {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const navigate = useNavigate();
+  const { fetchUserRole } = useAuth();
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    setIsSubmitting(true);
     
     if (email === SUPER_ADMIN_EMAIL) {
         showError("Email ini adalah untuk Super Admin. Silakan gunakan halaman Login Admin.");
+        setIsSubmitting(false);
         return;
     }
 
-    // --- LOGIKA OTENTIKASI SEMENTARA UNTUK PENGGUNA BIASA ---
-    // Semua email selain admin diizinkan login tanpa validasi password
-    if (email && password) {
-      localStorage.setItem("isLoggedIn", "true"); 
-      localStorage.setItem("userRole", "user"); // Set role to user
-      showSuccess(`Login berhasil! Selamat datang, ${email}.`);
-      navigate("/"); // Arahkan ke beranda atau dashboard pengguna
-    } else {
-      showError("Email dan kata sandi harus diisi.");
+    const { data, error } = await supabase.auth.signInWithPassword({
+      email,
+      password,
+    });
+
+    if (error) {
+      showError(`Login gagal: ${error.message}`);
+    } else if (data.user) {
+      const role = await fetchUserRole(data.user.id);
+      showSuccess(`Login berhasil! Selamat datang, ${role}.`);
+      navigate("/"); 
     }
-    // --- AKHIR LOGIKA OTENTIKASI SEMENTARA ---
+    setIsSubmitting(false);
   };
 
   return (
@@ -77,8 +85,8 @@ const UserLogin = () => {
                 onChange={(e) => setPassword(e.target.value)}
               />
             </div>
-            <Button type="submit" className="w-full rounded-lg py-3 text-lg">
-              Login
+            <Button type="submit" className="w-full rounded-lg py-3 text-lg" disabled={isSubmitting}>
+              {isSubmitting ? "Memproses..." : "Login"}
             </Button>
           </form>
           {/* Tautan Daftar Sekarang dihapus */}
