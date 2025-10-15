@@ -25,11 +25,13 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   const fetchUserRole = async (userId: string): Promise<'super_admin' | 'admin' | 'partner' | 'user' | null> => {
     if (!userId) return null;
 
-    // Hardcode Super Admin role check based on email (for initial setup)
-    if (user?.email === SUPER_ADMIN_EMAIL) {
+    // 1. Check for Super Admin based on email
+    const currentUser = await supabase.auth.getUser();
+    if (currentUser.data.user?.email === SUPER_ADMIN_EMAIL) {
         return 'super_admin';
     }
 
+    // 2. Fetch role from profiles table
     const { data, error } = await supabase
       .from('profiles')
       .select('role')
@@ -45,28 +47,37 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   };
 
   useEffect(() => {
-    const { data: listener } = supabase.auth.onAuthStateChange(async (event, currentSession) => {
-      setSession(currentSession);
-      setUser(currentSession?.user ?? null);
-      
-      if (currentSession?.user) {
-        const userRole = await fetchUserRole(currentSession.user.id);
-        setRole(userRole);
-      } else {
-        setRole(null);
-      }
-      setIsLoading(false);
-    });
+    const handleSession = async (currentSession: Session | null) => {
+        setSession(currentSession);
+        const currentUser = currentSession?.user ?? null;
+        setUser(currentUser);
 
-    // Initial session check
-    supabase.auth.getSession().then(async ({ data: { session: initialSession } }) => {
-        setSession(initialSession);
-        setUser(initialSession?.user ?? null);
-        if (initialSession?.user) {
-            const userRole = await fetchUserRole(initialSession.user.id);
+        if (currentUser) {
+            const userRole = await fetchUserRole(currentUser.id);
             setRole(userRole);
+        } else {
+            setRole(null);
         }
         setIsLoading(false);
+    };
+
+    // 1. Initial session check
+    supabase.auth.getSession().then(async ({ data: { session: initialSession } }) => {
+        await handleSession(initialSession);
+    });
+
+    // 2. Listener for auth state changes
+    const { data: listener } = supabase.auth.onAuthStateChange(async (event, currentSession) => {
+      if (event === 'SIGNED_IN' || event === 'INITIAL_SESSION' || event === 'TOKEN_REFRESHED') {
+        // When signing in, we need to ensure the role is fetched before setting loading to false
+        setIsLoading(true);
+        await handleSession(currentSession);
+      } else if (event === 'SIGNED_OUT') {
+        setSession(null);
+        setUser(null);
+        setRole(null);
+        setIsLoading(false);
+      }
     });
 
     return () => {
@@ -81,6 +92,8 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       showError("Gagal logout: " + error.message);
     } else {
       setRole(null);
+      setUser(null);
+      setSession(null);
       showSuccess("Anda telah logout.");
     }
     setIsLoading(false);

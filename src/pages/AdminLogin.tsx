@@ -36,14 +36,14 @@ const AdminLogin = () => {
     if (error) {
       showError(`Login gagal: ${error.message}`);
     } else if (data.user) {
-      // Check if the user is indeed the Super Admin
+      // Explicitly fetch role to update Auth context immediately
       const role = await fetchUserRole(data.user.id);
       
       if (role === 'super_admin') {
         showSuccess("Login berhasil! Selamat datang, Super Admin.");
         navigate("/admin-dashboard");
       } else {
-        // If they logged in but their role isn't super_admin (shouldn't happen if setup is correct)
+        // Should not happen if the user is the designated Super Admin email
         await supabase.auth.signOut();
         showError("Akses ditolak. Akun ini bukan Super Admin.");
       }
