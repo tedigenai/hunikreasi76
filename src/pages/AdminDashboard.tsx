@@ -28,6 +28,16 @@ const AdminDashboard = () => {
               Ini adalah dashboard Super Admin Anda. Di sini Anda dapat mengelola seluruh aktivitas aplikasi.
             </p>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+              {/* Global Settings Management (New) */}
+              <Card className="p-4 flex flex-col justify-between">
+                <div>
+                  <CardTitle className="text-xl mb-2">Pengaturan Global</CardTitle>
+                  <p className="text-muted-foreground">Kelola judul situs, logo, dan pengaturan umum lainnya.</p>
+                </div>
+                <Button asChild className="mt-4 rounded-md">
+                  <Link to="/admin/global-settings">Kelola Pengaturan</Link>
+                </Button>
+              </Card>
               {/* Content Management */}
               <Card className="p-4 flex flex-col justify-between">
                 <div>
@@ -38,7 +48,7 @@ const AdminDashboard = () => {
                   <Link to="/admin/page-content">Kelola Konten</Link>
                 </Button>
               </Card>
-              {/* Office Location Management (New) */}
+              {/* Office Location Management (Existing) */}
               <Card className="p-4 flex flex-col justify-between">
                 <div>
                   <CardTitle className="text-xl mb-2">Manajemen Lokasi Kantor</CardTitle>

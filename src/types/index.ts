@@ -32,3 +32,10 @@ export interface OfficeLocation {
   image_url?: string; // New field for office photo
   created_at: string;
 }
+
+export interface AppSetting {
+  key: string;
+  value: string;
+  description: string;
+  updated_at: string;
+}
