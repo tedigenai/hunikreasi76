@@ -3,10 +3,17 @@ import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Link } from "react-router-dom";
+import { useNavigate, Link } from "react-router-dom";
+import { showSuccess } from "@/utils/toast";
 
 const AdminDashboard = () => {
-  // Removed handleLogout and navigate since logout is handled in Header
+  const navigate = useNavigate();
+
+  const handleLogout = () => {
+    localStorage.removeItem("isLoggedIn"); // Clear login status
+    showSuccess("Anda telah logout.");
+    navigate("/login"); // Mengarahkan ke UserLogin setelah logout
+  };
 
   return (
     <div className="flex min-h-screen flex-col">
@@ -29,6 +36,16 @@ const AdminDashboard = () => {
                 </div>
                 <Button asChild className="mt-4 rounded-md">
                   <Link to="/admin/page-content">Kelola Konten</Link>
+                </Button>
+              </Card>
+              {/* Office Location Management (New) */}
+              <Card className="p-4 flex flex-col justify-between">
+                <div>
+                  <CardTitle className="text-xl mb-2">Manajemen Lokasi Kantor</CardTitle>
+                  <p className="text-muted-foreground">Atur alamat, peta Google Maps, dan detail kantor.</p>
+                </div>
+                <Button asChild className="mt-4 rounded-md">
+                  <Link to="/admin/office-location">Kelola Lokasi</Link>
                 </Button>
               </Card>
               {/* Service Management */}
@@ -82,7 +99,6 @@ const AdminDashboard = () => {
                 </Button>
               </Card>
             </div>
-            {/* Removed Logout button */}
           </CardContent>
         </Card>
       </main>

@@ -22,3 +22,12 @@ export interface PageContent {
   content: string; // Main editable text content
   created_at: string;
 }
+
+export interface OfficeLocation {
+  id: string;
+  name: string;
+  address: string;
+  google_maps_embed_url: string;
+  description?: string;
+  created_at: string;
+}

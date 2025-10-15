@@ -15,6 +15,7 @@ import TransactionManagement from "./pages/admin/TransactionManagement";
 import ProductServiceManagement from "./pages/admin/ProductServiceManagement";
 import ServiceManagement from "./pages/admin/ServiceManagement"; // New admin page
 import PageContentManagement from "./pages/admin/PageContentManagement"; // New admin page
+import OfficeLocationManagement from "./pages/admin/OfficeLocationManagement"; // New admin page
 import Portfolio from "./pages/Portfolio";
 import Services from "./pages/Services"; // New public page
 import Contact from "./pages/Contact"; // New public page
@@ -39,6 +40,7 @@ const App = () => (
           <Route path="/admin/products-services" element={<ProductServiceManagement />} />
           <Route path="/admin/services" element={<ServiceManagement />} /> {/* New admin route */}
           <Route path="/admin/page-content" element={<PageContentManagement />} /> {/* New admin route */}
+          <Route path="/admin/office-location" element={<OfficeLocationManagement />} /> {/* New admin route */}
           <Route path="/portfolio" element={<Portfolio />} />
           <Route path="/services" element={<Services />} /> {/* New public route */}
           <Route path="/contact" element={<Contact />} /> {/* New public route */}
