@@ -14,7 +14,7 @@ interface AuthContextType {
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
-const SUPER_ADMIN_EMAIL = "tedigenai@gmail.com";
+const SUPER_ADMIN_ID = "b3cd2f69-720b-4d28-87d4-0dd429b81832";
 
 export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
   const [session, setSession] = useState<Session | null>(null);
@@ -25,9 +25,8 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   const fetchUserRole = async (userId: string): Promise<'super_admin' | 'admin' | 'partner' | 'user' | null> => {
     if (!userId) return null;
 
-    // 1. Check for Super Admin based on email
-    const { data: { user: currentUser } } = await supabase.auth.getUser();
-    if (currentUser?.email === SUPER_ADMIN_EMAIL) {
+    // 1. Check for Super Admin based on ID
+    if (userId === SUPER_ADMIN_ID) {
         return 'super_admin';
     }
 

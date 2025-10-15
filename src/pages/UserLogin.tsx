@@ -29,7 +29,7 @@ const UserLogin = () => {
       showError(`Login gagal: ${error.message}`);
     } else if (data.user) {
       const role = await fetchUserRole(data.user.id);
-      showSuccess(`Login berhasil! Selamat datang, ${role}.`);
+      showSuccess(`Login berhasil! Selamat datang.`);
       
       if (role === 'admin' || role === 'super_admin') {
         navigate("/admin-dashboard");
@@ -86,12 +86,6 @@ const UserLogin = () => {
               {isSubmitting ? "Memproses..." : "Login"}
             </Button>
           </form>
-          <div className="mt-6 text-center text-sm text-muted-foreground">
-            Login sebagai admin?{" "}
-            <Link to="/admin-login" className="text-primary hover:underline">
-              Klik di sini
-            </Link>
-          </div>
         </CardContent>
       </Card>
     </div>

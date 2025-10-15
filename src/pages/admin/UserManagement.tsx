@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
@@ -13,7 +13,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { showError, showSuccess } from "@/utils/toast";
 
 const ROLE_OPTIONS: UserRole[] = ['admin', 'partner', 'user'];
-const SUPER_ADMIN_EMAIL = "tedigenai@gmail.com";
+const SUPER_ADMIN_ID = "b3cd2f69-720b-4d28-87d4-0dd429b81832";
 
 const useAllUsers = () => {
     return useSupabaseQuery<Omit<UserProfile, 'email'>>("profiles", "all_profiles");
@@ -42,28 +42,20 @@ const UserManagement = () => {
         last_sign_in_at: "N/A",
     })) as UserProfile[];
 
-    if (currentUser && currentUser.email === SUPER_ADMIN_EMAIL) {
-        const superAdminProfile = userList.find(u => u.id === currentUser.id);
-        if (!superAdminProfile) {
-            userList.unshift({
-                id: currentUser.id,
-                email: SUPER_ADMIN_EMAIL,
-                role: 'super_admin',
-                created_at: currentUser.created_at,
-                last_sign_in_at: currentUser.last_sign_in_at || 'N/A',
-            });
-        } else {
-            superAdminProfile.email = SUPER_ADMIN_EMAIL;
-            superAdminProfile.role = 'super_admin';
+    const superAdminProfile = userList.find(u => u.id === SUPER_ADMIN_ID);
+    if (superAdminProfile) {
+        superAdminProfile.role = 'super_admin';
+        if (currentUser && currentUser.id === SUPER_ADMIN_ID) {
+            superAdminProfile.email = currentUser.email || 'Super Admin';
         }
     }
     
-    return userList.sort((a, b) => a.email.localeCompare(b.email));
+    return userList.sort((a, b) => a.role.localeCompare(b.role));
   }, [profiles, currentUser]);
 
   const handleRoleChange = async (userId: string, newRole: UserRole) => {
-    if (userId === currentUser?.id && newRole !== 'super_admin') {
-        showError("Anda tidak dapat menurunkan peran Super Admin Anda sendiri.");
+    if (userId === SUPER_ADMIN_ID) {
+        showError("Peran Super Admin tidak dapat diubah.");
         return;
     }
     
@@ -110,7 +102,7 @@ const UserManagement = () => {
           </CardHeader>
           <CardContent className="space-y-6">
             <p className="text-lg text-muted-foreground">
-              Kelola peran pengguna (Admin, Mitra, Pengguna Biasa). Super Admin: {SUPER_ADMIN_EMAIL}.
+              Kelola peran pengguna (Admin, Mitra, Pengguna Biasa).
             </p>
             
             <h3 className="text-2xl font-bold text-primary mt-8">Daftar Pengguna Aktif</h3>
@@ -120,7 +112,7 @@ const UserManagement = () => {
                 <TableHeader>
                   <TableRow>
                     <TableHead>ID Pengguna</TableHead>
-                    <TableHead>Email (Placeholder)</TableHead>
+                    <TableHead>Email</TableHead>
                     <TableHead>Peran</TableHead>
                     <TableHead className="text-right">Aksi</TableHead>
                   </TableRow>
@@ -130,8 +122,8 @@ const UserManagement = () => {
                     <TableRow key={user.id}>
                       <TableCell className="text-xs max-w-[150px] truncate">{user.id}</TableCell>
                       <TableCell className="font-medium">
-                        {user.email === SUPER_ADMIN_EMAIL ? 
-                            <span className="font-bold text-red-600">{SUPER_ADMIN_EMAIL}</span> : 
+                        {user.id === SUPER_ADMIN_ID ? 
+                            <span className="font-bold text-red-600">{user.email}</span> : 
                             user.email
                         }
                       </TableCell>
@@ -146,7 +138,7 @@ const UserManagement = () => {
                         </span>
                       </TableCell>
                       <TableCell className="text-right">
-                        {user.role === 'super_admin' ? (
+                        {user.id === SUPER_ADMIN_ID ? (
                             <Button variant="secondary" size="sm" disabled>
                                 Super Admin
                             </Button>
