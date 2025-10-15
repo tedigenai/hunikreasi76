@@ -1,7 +1,5 @@
 import React, { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
-import Header from "@/components/layout/Header";
-import Footer from "@/components/layout/Footer";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -12,6 +10,7 @@ import { showSuccess, showError, showLoading, dismissToast } from "@/utils/toast
 import { ProductService } from "@/types";
 import { supabase } from "@/integrations/supabase/client";
 import { Trash2 } from "lucide-react";
+import AdminLayout from "@/components/layout/AdminLayout";
 
 const LOCAL_STORAGE_KEY = "huni_kreasi_products_services";
 
@@ -170,129 +169,122 @@ const ProductServiceManagement = () => {
   };
 
   return (
-    <div className="flex min-h-screen flex-col">
-      <Header />
-      <main className="flex-grow container py-8">
-        <Card className="w-full rounded-lg shadow-lg mb-8">
-          <CardHeader>
-            <CardTitle className="text-3xl font-bold text-primary">Manajemen Produk & Jasa</CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-6">
-            <p className="text-lg text-muted-foreground">
-              Di sini Anda dapat menambah, mengedit, dan menghapus produk atau jasa yang akan ditampilkan di beranda dan portofolio.
-            </p>
-            <form onSubmit={handleSubmit} className="space-y-4">
-              <div className="grid gap-2">
-                <Label htmlFor="title">Judul</Label>
-                <Input id="title" value={formState.title} onChange={handleChange} required />
-              </div>
-              <div className="grid gap-2">
-                <Label htmlFor="description">Deskripsi</Label>
-                <Textarea id="description" value={formState.description} onChange={handleChange} required />
-              </div>
-              <div className="grid gap-2">
-                <Label htmlFor="price">Harga (contoh: Rp 1.500.000)</Label>
-                <Input id="price" value={formState.price} onChange={handleChange} required />
-              </div>
-              
-              {/* Image Upload Field */}
-              <div className="grid gap-2">
-                <Label htmlFor="imageFile">Unggah Gambar {isEditing && formState.imageUrl && "(Ganti Gambar)"}</Label>
-                <Input 
-                  id="imageFile" 
-                  type="file" 
-                  accept="image/*" 
-                  onChange={(e) => handleFileChange(e, 'image')} 
-                />
-                {isEditing && formState.imageUrl && !imageFile && (
-                    <div className="flex items-center space-x-2 text-sm text-muted-foreground">
-                        <img src={formState.imageUrl} alt="Current" className="h-12 w-12 object-cover rounded-md border" />
-                        <span>Gambar saat ini akan dipertahankan.</span>
-                    </div>
-                )}
-              </div>
+    <AdminLayout title="Manajemen Produk & Jasa">
+      <Card className="w-full rounded-lg shadow-lg mb-8">
+        <CardHeader>
+          <CardTitle className="text-3xl font-bold text-primary">Manajemen Produk & Jasa</CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-6">
+          <p className="text-lg text-muted-foreground">
+            Di sini Anda dapat menambah, mengedit, dan menghapus produk atau jasa yang akan ditampilkan di beranda dan portofolio.
+          </p>
+          <form onSubmit={handleSubmit} className="space-y-4">
+            <div className="grid gap-2">
+              <Label htmlFor="title">Judul</Label>
+              <Input id="title" value={formState.title} onChange={handleChange} required />
+            </div>
+            <div className="grid gap-2">
+              <Label htmlFor="description">Deskripsi</Label>
+              <Textarea id="description" value={formState.description} onChange={handleChange} required />
+            </div>
+            <div className="grid gap-2">
+              <Label htmlFor="price">Harga (contoh: Rp 1.500.000)</Label>
+              <Input id="price" value={formState.price} onChange={handleChange} required />
+            </div>
+            
+            {/* Image Upload Field */}
+            <div className="grid gap-2">
+              <Label htmlFor="imageFile">Unggah Gambar {isEditing && formState.imageUrl && "(Ganti Gambar)"}</Label>
+              <Input 
+                id="imageFile" 
+                type="file" 
+                accept="image/*" 
+                onChange={(e) => handleFileChange(e, 'image')} 
+              />
+              {isEditing && formState.imageUrl && !imageFile && (
+                  <div className="flex items-center space-x-2 text-sm text-muted-foreground">
+                      <img src={formState.imageUrl} alt="Current" className="h-12 w-12 object-cover rounded-md border" />
+                      <span>Gambar saat ini akan dipertahankan.</span>
+                  </div>
+              )}
+            </div>
 
-              {/* Video Upload Field */}
-              <div className="grid gap-2">
-                <Label htmlFor="videoFile">Unggah Video {isEditing && formState.videoUrl && "(Ganti Video)"}</Label>
-                <Input 
-                  id="videoFile" 
-                  type="file" 
-                  accept="video/*" 
-                  onChange={(e) => handleFileChange(e, 'video')} 
-                />
-                {isEditing && formState.videoUrl && !videoFile && (
-                    <div className="flex items-center space-x-2 text-sm text-muted-foreground">
-                        <video src={formState.videoUrl} controls className="h-12 w-20 object-cover rounded-md border" />
-                        <span>Video saat ini akan dipertahankan.</span>
-                    </div>
-                )}
-              </div>
+            {/* Video Upload Field */}
+            <div className="grid gap-2">
+              <Label htmlFor="videoFile">Unggah Video {isEditing && formState.videoUrl && "(Ganti Video)"}</Label>
+              <Input 
+                id="videoFile" 
+                type="file" 
+                accept="video/*" 
+                onChange={(e) => handleFileChange(e, 'video')} 
+              />
+              {isEditing && formState.videoUrl && !videoFile && (
+                  <div className="flex items-center space-x-2 text-sm text-muted-foreground">
+                      <video src={formState.videoUrl} controls className="h-12 w-20 object-cover rounded-md border" />
+                      <span>Video saat ini akan dipertahankan.</span>
+                  </div>
+              )}
+            </div>
 
-              <div className="flex gap-4">
-                <Button type="submit" className="rounded-lg px-6 py-3 text-lg">
-                  {isEditing ? "Perbarui Produk/Jasa" : "Tambah Produk/Jasa"}
+            <div className="flex gap-4">
+              <Button type="submit" className="rounded-lg px-6 py-3 text-lg">
+                {isEditing ? "Perbarui Produk/Jasa" : "Tambah Produk/Jasa"}
+              </Button>
+              {isEditing && (
+                <Button type="button" variant="outline" onClick={resetForm} className="rounded-lg px-6 py-3 text-lg">
+                  Batal Edit
                 </Button>
-                {isEditing && (
-                  <Button type="button" variant="outline" onClick={resetForm} className="rounded-lg px-6 py-3 text-lg">
-                    Batal Edit
-                  </Button>
-                )}
-              </div>
-            </form>
+              )}
+            </div>
+          </form>
 
-            <h3 className="text-2xl font-bold text-primary mt-8">Daftar Produk & Jasa</h3>
-            {productsServices.length === 0 ? (
-              <p className="text-muted-foreground">Belum ada produk atau jasa yang ditambahkan.</p>
-            ) : (
-              <div className="overflow-x-auto">
-                <Table>
-                  <TableHeader>
-                    <TableRow>
-                      <TableHead>Judul</TableHead>
-                      <TableHead>Harga</TableHead>
-                      <TableHead>Media</TableHead>
-                      <TableHead className="text-right">Aksi</TableHead>
+          <h3 className="text-2xl font-bold text-primary mt-8">Daftar Produk & Jasa</h3>
+          {productsServices.length === 0 ? (
+            <p className="text-muted-foreground">Belum ada produk atau jasa yang ditambahkan.</p>
+          ) : (
+            <div className="overflow-x-auto">
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Judul</TableHead>
+                    <TableHead>Harga</TableHead>
+                    <TableHead>Media</TableHead>
+                    <TableHead className="text-right">Aksi</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {productsServices.map((item) => (
+                    <TableRow key={item.id}>
+                      <TableCell className="font-medium">{item.title}</TableCell>
+                      <TableCell>{item.price}</TableCell>
+                      <TableCell>
+                        <div className="flex space-x-2">
+                          {item.imageUrl && (
+                            <img src={item.imageUrl} alt={item.title} className="h-12 w-12 object-cover rounded-md border" />
+                          )}
+                          {item.videoUrl && (
+                            <video src={item.videoUrl} controls className="h-12 w-20 object-cover rounded-md border" />
+                          )}
+                          {!item.imageUrl && !item.videoUrl && <span>Tidak ada media</span>}
+                        </div>
+                      </TableCell>
+                      <TableCell className="text-right">
+                        <Button variant="outline" size="sm" onClick={() => handleEdit(item)} className="mr-2">
+                          Edit
+                        </Button>
+                        <Button variant="destructive" size="sm" onClick={() => handleDelete(item.id)}>
+                          <Trash2 className="h-4 w-4" />
+                        </Button>
+                      </TableCell>
                     </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {productsServices.map((item) => (
-                      <TableRow key={item.id}>
-                        <TableCell className="font-medium">{item.title}</TableCell>
-                        <TableCell>{item.price}</TableCell>
-                        <TableCell>
-                          <div className="flex space-x-2">
-                            {item.imageUrl && (
-                              <img src={item.imageUrl} alt={item.title} className="h-12 w-12 object-cover rounded-md border" />
-                            )}
-                            {item.videoUrl && (
-                              <video src={item.videoUrl} controls className="h-12 w-20 object-cover rounded-md border" />
-                            )}
-                            {!item.imageUrl && !item.videoUrl && <span>Tidak ada media</span>}
-                          </div>
-                        </TableCell>
-                        <TableCell className="text-right">
-                          <Button variant="outline" size="sm" onClick={() => handleEdit(item)} className="mr-2">
-                            Edit
-                          </Button>
-                          <Button variant="destructive" size="sm" onClick={() => handleDelete(item.id)}>
-                            <Trash2 className="h-4 w-4" />
-                          </Button>
-                        </TableCell>
-                      </TableRow>
-                    ))}
-                  </TableBody>
-                </Table>
-              </div>
-            )}
-            <Button asChild className="rounded-lg px-6 py-3 text-lg mt-8">
-              <Link to="/admin-dashboard">Kembali ke Dashboard</Link>
-            </Button>
-          </CardContent>
-        </Card>
-      </main>
-      <Footer />
-    </div>
+                  ))}
+                </TableBody>
+              </Table>
+            </div>
+          )}
+        </CardContent>
+      </Card>
+    </AdminLayout>
   );
 };
 
