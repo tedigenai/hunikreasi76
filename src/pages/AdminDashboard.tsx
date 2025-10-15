@@ -30,12 +30,6 @@ const AdminDashboard = () => {
       settingKey: 'admin_show_global_settings', // Super admin only
     },
     { 
-      title: "Manajemen Navigasi", 
-      description: "Kelola tautan menu utama (Header) dan Footer.", 
-      link: "/admin/navigation",
-      settingKey: 'admin_show_navigation', // Super admin only
-    },
-    { 
       title: "Manajemen Konten Halaman", 
       description: "Edit judul dan deskripsi halaman publik.", 
       link: "/admin/page-content",
