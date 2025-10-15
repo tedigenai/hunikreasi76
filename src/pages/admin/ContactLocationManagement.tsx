@@ -27,6 +27,9 @@ const initialSocialFormState: Omit<SocialMediaLink, 'id' | 'created_at'> = {
   platform_name: "", url: "", icon_name: "Link", order_index: 0, is_visible: true,
 };
 
+// Optimize icon list loading by defining it outside the component
+const availableIcons = Object.keys(LucideIcons).filter(key => /^[A-Z]/.test(key) && key !== 'createReactComponent');
+
 const ContactLocationManagement = () => {
   // Office Location State
   const { data: locations, isLoading: isLoadingLocations, refetch: refetchLocations } = useSupabaseQuery<OfficeLocation>("office_locations", "office_locations");
@@ -117,8 +120,6 @@ const ContactLocationManagement = () => {
     setSocialForm(initialSocialFormState as Omit<SocialMediaLink, 'created_at'>);
     setIsEditingSocial(false);
   };
-
-  const availableIcons = Object.keys(LucideIcons).filter(key => /^[A-Z]/.test(key) && key !== 'createReactComponent');
 
   return (
     <div className="flex min-h-screen flex-col">

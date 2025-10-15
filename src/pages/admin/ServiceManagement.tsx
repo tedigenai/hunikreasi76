@@ -69,8 +69,6 @@ const ServiceManagement = () => {
     setIsEditing(false);
   };
 
-  const availableIcons = Object.keys(LucideIcons).filter(key => key[0] === key[0].toUpperCase());
-
   return (
     <div className="flex min-h-screen flex-col">
       <Header />
