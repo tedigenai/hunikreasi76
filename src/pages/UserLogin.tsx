@@ -38,7 +38,12 @@ const UserLogin = () => {
     } else if (data.user) {
       const role = await fetchUserRole(data.user.id);
       showSuccess(`Login berhasil! Selamat datang, ${role}.`);
-      navigate("/"); 
+      
+      if (role === 'admin' || role === 'super_admin') {
+        navigate("/admin-dashboard");
+      } else {
+        navigate("/"); 
+      }
     }
     setIsSubmitting(false);
   };
