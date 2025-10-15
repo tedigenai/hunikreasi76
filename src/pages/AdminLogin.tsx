@@ -9,7 +9,7 @@ import Logo from "@/components/Logo";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
 
-const SUPER_ADMIN_EMAIL = "admin@hunikreasi.com";
+const SUPER_ADMIN_EMAIL = "q";
 
 const AdminLogin = () => {
   const [email, setEmail] = useState("");
@@ -23,7 +23,7 @@ const AdminLogin = () => {
     setIsSubmitting(true);
 
     if (email !== SUPER_ADMIN_EMAIL) {
-        showError("Email ini bukan untuk Super Admin. Silakan gunakan halaman Login Pengguna.");
+        showError("Hanya Super Admin yang dapat login melalui halaman ini.");
         setIsSubmitting(false);
         return;
     }
@@ -36,14 +36,12 @@ const AdminLogin = () => {
     if (error) {
       showError(`Login gagal: ${error.message}`);
     } else if (data.user) {
-      // Explicitly fetch role to update Auth context immediately
       const role = await fetchUserRole(data.user.id);
       
       if (role === 'super_admin') {
         showSuccess("Login berhasil! Selamat datang, Super Admin.");
         navigate("/admin-dashboard");
       } else {
-        // Should not happen if the user is the designated Super Admin email
         await supabase.auth.signOut();
         showError("Akses ditolak. Akun ini bukan Super Admin.");
       }

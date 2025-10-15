@@ -13,12 +13,9 @@ import { supabase } from "@/integrations/supabase/client";
 import { showError, showSuccess } from "@/utils/toast";
 
 const ROLE_OPTIONS: UserRole[] = ['admin', 'partner', 'user'];
-const SUPER_ADMIN_EMAIL = "admin@hunikreasi.com";
+const SUPER_ADMIN_EMAIL = "q";
 
-// Custom hook to fetch combined user data (Auth + Profile)
 const useAllUsers = () => {
-    // NOTE: We cannot query auth.users directly from client. 
-    // We query profiles and manually add the Super Admin if not present.
     return useSupabaseQuery<Omit<UserProfile, 'email'>>("profiles", "all_profiles");
 };
 
@@ -39,14 +36,12 @@ const UserManagement = () => {
   const allUsers: UserProfile[] = React.useMemo(() => {
     if (!profiles) return [];
 
-    // 1. Get all users from profiles (which contains role)
     const userList: UserProfile[] = profiles.map(p => ({
         ...p,
-        email: "N/A (Profile Only)", // Email is not stored in profiles table
+        email: "N/A (Profile Only)",
         last_sign_in_at: "N/A",
     })) as UserProfile[];
 
-    // 2. Manually add Super Admin if they are not in the list (or update their entry)
     if (currentUser && currentUser.email === SUPER_ADMIN_EMAIL) {
         const superAdminProfile = userList.find(u => u.id === currentUser.id);
         if (!superAdminProfile) {
@@ -62,11 +57,6 @@ const UserManagement = () => {
             superAdminProfile.role = 'super_admin';
         }
     }
-
-    // 3. Fetch emails for other users (requires a separate, less efficient query)
-    // NOTE: For simplicity and security, we rely on the user's ID and role from the profile table.
-    // Fetching all emails from auth.users is generally restricted on the client side.
-    // We will use a placeholder for non-Super Admin emails unless we implement an Edge Function.
     
     return userList.sort((a, b) => a.email.localeCompare(b.email));
   }, [profiles, currentUser]);
@@ -77,12 +67,9 @@ const UserManagement = () => {
         return;
     }
     
-    // Check if profile exists, if not, insert it first (for new users who just signed up)
     const existingProfile = profiles?.find(p => p.id === userId);
 
     if (!existingProfile) {
-        // This scenario means a user logged in but no profile was created (e.g., if auto-trigger failed).
-        // We must insert a profile first.
         const { error: insertError } = await supabase.from('profiles').insert({
             id: userId,
             role: newRole,
@@ -94,7 +81,6 @@ const UserManagement = () => {
         showSuccess("Profil baru dibuat.");
     }
 
-    // Update the role
     updateRoleMutation.mutate({ id: userId, role: newRole }, {
         onSuccess: () => {
             showSuccess(`Peran pengguna berhasil diperbarui menjadi ${newRole}.`);

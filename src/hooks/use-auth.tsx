@@ -14,7 +14,7 @@ interface AuthContextType {
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
-const SUPER_ADMIN_EMAIL = "admin@hunikreasi.com";
+const SUPER_ADMIN_EMAIL = "q";
 
 export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
   const [session, setSession] = useState<Session | null>(null);
@@ -26,8 +26,8 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     if (!userId) return null;
 
     // 1. Check for Super Admin based on email
-    const currentUser = await supabase.auth.getUser();
-    if (currentUser.data.user?.email === SUPER_ADMIN_EMAIL) {
+    const { data: { user: currentUser } } = await supabase.auth.getUser();
+    if (currentUser?.email === SUPER_ADMIN_EMAIL) {
         return 'super_admin';
     }
 
@@ -69,7 +69,6 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     // 2. Listener for auth state changes
     const { data: listener } = supabase.auth.onAuthStateChange(async (event, currentSession) => {
       if (event === 'SIGNED_IN' || event === 'INITIAL_SESSION' || event === 'TOKEN_REFRESHED') {
-        // When signing in, we need to ensure the role is fetched before setting loading to false
         setIsLoading(true);
         await handleSession(currentSession);
       } else if (event === 'SIGNED_OUT') {

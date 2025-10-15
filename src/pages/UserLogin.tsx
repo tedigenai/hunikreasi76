@@ -9,8 +9,6 @@ import Logo from "@/components/Logo";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
 
-const SUPER_ADMIN_EMAIL = "admin@hunikreasi.com";
-
 const UserLogin = () => {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -21,12 +19,6 @@ const UserLogin = () => {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsSubmitting(true);
-    
-    if (email === SUPER_ADMIN_EMAIL) {
-        showError("Email ini adalah untuk Super Admin. Silakan gunakan halaman Login Admin.");
-        setIsSubmitting(false);
-        return;
-    }
 
     const { data, error } = await supabase.auth.signInWithPassword({
       email,
@@ -94,7 +86,6 @@ const UserLogin = () => {
               {isSubmitting ? "Memproses..." : "Login"}
             </Button>
           </form>
-          {/* Tautan Daftar Sekarang dihapus */}
           <div className="mt-6 text-center text-sm text-muted-foreground">
             Login sebagai admin?{" "}
             <Link to="/admin-login" className="text-primary hover:underline">
