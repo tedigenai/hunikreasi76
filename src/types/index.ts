@@ -59,3 +59,14 @@ export interface UserProfile {
   created_at: string;
   last_sign_in_at: string;
 }
+
+export interface HeroSlide {
+  id: string;
+  title: string;
+  description: string;
+  image_url: string;
+  link_path: string;
+  order_index: number;
+  is_visible: boolean;
+  created_at: string;
+}

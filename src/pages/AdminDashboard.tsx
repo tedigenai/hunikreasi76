@@ -30,6 +30,12 @@ const AdminDashboard = () => {
       settingKey: 'admin_show_global_settings', // Super admin only
     },
     { 
+      title: "Manajemen Banner Beranda", 
+      description: "Ubah gambar, teks, dan tautan pada carousel.", 
+      link: "/admin/hero-slider",
+      settingKey: 'admin_show_hero_slider',
+    },
+    { 
       title: "Manajemen Konten Halaman", 
       description: "Edit judul dan deskripsi halaman publik.", 
       link: "/admin/page-content",
