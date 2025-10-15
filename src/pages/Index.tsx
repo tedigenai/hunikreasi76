@@ -7,20 +7,27 @@ import Footer from "@/components/layout/Footer";
 import { ProductService, Service, PageContent } from "@/types";
 import { useSupabaseQuery } from "@/hooks/use-supabase-data";
 import * as LucideIcons from "lucide-react";
+import HeroSlider from "@/components/HeroSlider";
+import QuickActions from "@/components/QuickActions";
+import { Palette, LayoutGrid, Zap, TreePine } from "lucide-react";
 
 const LOCAL_STORAGE_KEY = "huni_kreasi_products_services";
+
+// Mock data for Popular Categories
+const popularCategories = [
+  { icon: Palette, name: "Pengecatan Dinding", description: "Layanan cat interior dan eksterior profesional.", color: "text-red-500" },
+  { icon: LayoutGrid, name: "Pemasangan Plafon", description: "Desain dan instalasi plafon modern dan minimalis.", color: "text-blue-500" },
+  { icon: Zap, name: "Instalasi Listrik", description: "Pemasangan dan perbaikan instalasi listrik rumah.", color: "text-yellow-500" },
+  { icon: TreePine, name: "Desain Taman", description: "Perencanaan dan pembangunan taman yang indah.", color: "text-green-500" },
+];
 
 const Index = () => {
   // Fetch dynamic services from Supabase
   const { data: services, isLoading: isLoadingServices } = useSupabaseQuery<Service>("services", "services");
   
-  // Fetch dynamic page content (Hero section)
+  // Fetch dynamic page content (Hero section) - We keep this for general page content if needed later
   const { data: pages } = useSupabaseQuery<PageContent>("pages", "pages");
   const homePageContent = pages?.find(p => p.slug === 'home');
-
-  const heroTitle = homePageContent?.title || "Wujudkan Rumah Impian Anda Bersama Huni Kreasi";
-  const heroDescription = homePageContent?.content || "Platform terpercaya untuk jasa pembangunan, interior, dan renovasi rumah yang modern dan elegan.";
-
 
   const [featuredProductsServices, setFeaturedProductsServices] = useState<ProductService[]>([]);
 
@@ -37,44 +44,44 @@ const Index = () => {
     <div className="flex min-h-screen flex-col">
       <Header />
       <main className="flex-grow">
-        {/* Hero Section / Banner Promosi (Dynamic Content + Visual) */}
-        <section className="w-full bg-huni-white dark:bg-background py-16 md:py-24">
-          <div className="container grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
-            {/* Text Content */}
-            <div className="space-y-6 text-center md:text-left">
-              <h1 className="text-5xl font-extrabold text-primary dark:text-foreground leading-tight">
-                {heroTitle}
-              </h1>
-              <p className="text-xl text-muted-foreground">
-                {heroDescription}
-              </p>
-              <Link to="/contact">
-                <Button size="lg" className="rounded-full bg-primary text-primary-foreground hover:bg-primary/90 px-8 py-6 text-xl font-semibold shadow-lg">
-                  Mulai Proyek Anda
-                </Button>
-              </Link>
-            </div>
+        
+        {/* 1. Hero Section / Banner Promosi (Slider) */}
+        <HeroSlider />
 
-            {/* Visual Content: Tukang making a house */}
-            <div className="relative h-80 md:h-[450px] w-full overflow-hidden rounded-xl shadow-2xl">
-              {/* Placeholder for the image of the craftsman/house */}
-              <img 
-                src="/placeholder.svg" // Menggunakan placeholder.svg sebagai representasi visual
-                alt="Tukang sedang membuat rumah yang bagus" 
-                className="w-full h-full object-cover transition-transform duration-500 hover:scale-105"
-              />
-              <div className="absolute inset-0 bg-primary/10 dark:bg-primary/20 mix-blend-multiply"></div>
-              <div className="absolute bottom-0 left-0 right-0 p-4 bg-gradient-to-t from-black/60 to-transparent text-white">
-                <p className="text-sm font-medium">Kualitas dan Keahlian Terjamin</p>
-              </div>
-            </div>
+        {/* 2. Quick Actions Menu */}
+        <QuickActions />
+
+        {/* 3. Kategori Populer Section (New) */}
+        <section className="container py-16 bg-muted/20 dark:bg-muted/30">
+          <h2 className="mb-12 text-4xl font-bold text-center text-primary dark:text-foreground">
+            Kategori Populer
+          </h2>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-4xl mx-auto">
+            {popularCategories.map((category, index) => {
+              const IconComponent = category.icon;
+              return (
+                <Card key={index} className="flex items-start p-6 rounded-xl shadow-md hover:shadow-lg transition-shadow duration-300">
+                  <div className={`p-3 rounded-lg ${category.color} bg-opacity-10 mr-4`}>
+                    <IconComponent className={`h-8 w-8 ${category.color}`} />
+                  </div>
+                  <div>
+                    <CardTitle className="text-xl font-semibold mb-1 text-foreground">
+                      {category.name}
+                    </CardTitle>
+                    <CardDescription className="text-muted-foreground">
+                      {category.description}
+                    </CardDescription>
+                  </div>
+                </Card>
+              );
+            })}
           </div>
         </section>
 
-        {/* Kategori Layanan Section (Dynamic Content) */}
+        {/* 4. Kategori Layanan Section (Dynamic Content - Existing, moved down) */}
         <section className="container py-16">
           <h2 className="mb-12 text-4xl font-bold text-center text-primary dark:text-foreground">
-            Layanan Kami
+            Semua Layanan Kami
           </h2>
           {isLoadingServices ? (
             <div className="text-center text-lg text-muted-foreground">Memuat layanan...</div>
@@ -102,7 +109,7 @@ const Index = () => {
           )}
         </section>
 
-        {/* Featured Products/Services Section */}
+        {/* 5. Featured Products/Services Section (Existing) */}
         {featuredProductsServices.length > 0 && (
           <section className="container py-16 bg-muted/20 dark:bg-muted/30">
             <h2 className="mb-12 text-4xl font-bold text-center text-primary dark:text-foreground">
@@ -144,7 +151,7 @@ const Index = () => {
           </section>
         )}
 
-        {/* Placeholder for other sections like "Harga", "Detail Jasa", etc. */}
+        {/* 6. CTA Section (Existing) */}
         <section className="container py-16 text-center">
           <h2 className="text-3xl font-bold text-primary dark:text-foreground mb-4">
             Siap Memulai Proyek Anda?
