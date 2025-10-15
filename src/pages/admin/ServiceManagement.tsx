@@ -8,10 +8,11 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useSupabaseQuery, useSupabaseMutation } from "@/hooks/use-supabase-data";
 import { Service } from "@/types";
 import * as LucideIcons from "lucide-react";
-import { Trash2, Edit, PlusCircle } from "lucide-react";
+import { Trash2, Edit } from "lucide-react";
 
 const initialFormState: Omit<Service, 'id' | 'created_at'> = {
   name: "",
@@ -19,9 +20,11 @@ const initialFormState: Omit<Service, 'id' | 'created_at'> = {
   icon_name: "Sparkles",
 };
 
+// Optimize icon list loading by defining it outside the component
+const availableIcons = Object.keys(LucideIcons).filter(key => /^[A-Z]/.test(key) && key !== 'createReactComponent');
+
 const ServiceManagement = () => {
   const { data: services, isLoading } = useSupabaseQuery<Service>("services", "services");
-  const queryClient = useSupabaseQuery<Service>("services", "services");
 
   const [formState, setFormState] = useState<Omit<Service, 'created_at'>>(initialFormState as Omit<Service, 'created_at'>);
   const [isEditing, setIsEditing] = useState(false);
@@ -93,14 +96,25 @@ const ServiceManagement = () => {
                 <Textarea id="description" value={formState.description} onChange={handleChange} required />
               </div>
               <div className="grid gap-2">
-                <Label htmlFor="icon_name">Nama Ikon (Lucide React)</Label>
-                <Input 
-                    id="icon_name" 
-                    value={formState.icon_name} 
-                    onChange={handleChange} 
-                    placeholder="Contoh: Paintbrush, Home, Sparkles"
-                    required 
-                />
+                <Label htmlFor="icon_name">Pilih Ikon</Label>
+                <Select
+                  value={formState.icon_name}
+                  onValueChange={(value) => setFormState((prev) => ({ ...prev, icon_name: value }))}
+                >
+                  <SelectTrigger id="icon_name">
+                    <SelectValue placeholder="Pilih sebuah ikon" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {availableIcons.map((iconName) => (
+                      <SelectItem key={iconName} value={iconName}>
+                        <div className="flex items-center">
+                          {React.createElement(LucideIcons[iconName as keyof typeof LucideIcons], { className: "inline h-4 w-4 mr-2" })}
+                          {iconName}
+                        </div>
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
                 <p className="text-sm text-muted-foreground">
                     Ikon saat ini: {formState.icon_name && LucideIcons[formState.icon_name as keyof typeof LucideIcons] ? 
                         React.createElement(LucideIcons[formState.icon_name as keyof typeof LucideIcons], { className: "inline h-4 w-4 ml-1" }) : 
