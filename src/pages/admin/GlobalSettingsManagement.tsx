@@ -8,7 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { useAppSettings, useUpdateSetting } from "@/hooks/use-app-settings";
-import { Settings, Image } from "lucide-react";
+import { Settings, Image, Menu } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { showSuccess, showError, showLoading, dismissToast } from "@/utils/toast";
 
@@ -135,6 +135,22 @@ const GlobalSettingsManagement = () => {
                   {Object.entries(settingGroups).map(([title, settingsList]) => (
                     <div key={title} className="p-4 border rounded-md bg-muted/10">
                       <h4 className="text-xl font-semibold mb-4 border-b pb-2">{title}</h4>
+                      
+                      {title === "Tampilan Fitur Publik & Menu" && (
+                        <div className="mb-4 p-3 bg-blue-50 dark:bg-blue-900/30 rounded-lg flex items-center justify-between">
+                          <div>
+                            <h5 className="font-semibold text-primary">Kelola Tautan Navigasi</h5>
+                            <p className="text-sm text-muted-foreground">Tambah, edit, atau hapus item menu di Header dan Footer.</p>
+                          </div>
+                          <Button asChild>
+                            <Link to="/admin/navigation">
+                              <Menu className="mr-2 h-4 w-4" />
+                              Buka Manajemen Navigasi
+                            </Link>
+                          </Button>
+                        </div>
+                      )}
+
                       <div className="space-y-4">
                         {settingsList.map(setting => {
                           if (setting.type === 'input') {
