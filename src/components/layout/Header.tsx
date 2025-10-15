@@ -5,6 +5,7 @@ import { Menu } from "lucide-react";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { showSuccess } from "@/utils/toast";
+import Logo from "@/components/Logo"; // Import Logo component
 
 const Header = () => {
   const isMobile = useIsMobile();
@@ -55,8 +56,8 @@ const Header = () => {
     <header className="sticky top-0 z-50 w-full border-b bg-huni-white/90 backdrop-blur-sm dark:bg-background/90">
       <div className="container flex h-16 items-center justify-between">
         <Link to="/" className="flex items-center space-x-2">
-          <img src="/placeholder.svg" alt="Huni Kreasi Logo" className="h-8 w-8" />
-          <span className="text-2xl font-bold text-primary">Huni Kreasi</span>
+          {/* Menggunakan komponen Logo baru */}
+          <Logo variant="horizontal" />
         </Link>
 
         {isMobile ? (
