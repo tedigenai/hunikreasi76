@@ -4,7 +4,7 @@ import Footer from "@/components/layout/Footer";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { useSupabaseQuery } from "@/hooks/use-supabase-data";
 import { Service, PageContent } from "@/types";
-import * as LucideIcons from "lucide-react";
+import { icons, HelpCircle } from "lucide-react";
 import ServiceInteractionCards from "@/components/ServiceInteractionCards";
 
 const Services = () => {
@@ -30,7 +30,7 @@ const Services = () => {
           ) : services && services.length > 0 ? (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 mb-16">
               {services.map((service) => {
-                const IconComponent = LucideIcons[service.icon_name as keyof typeof LucideIcons] || LucideIcons.HelpCircle;
+                const IconComponent = icons[service.icon_name as keyof typeof icons] || HelpCircle;
                 return (
                   <Card key={service.id} className="flex flex-col p-6 rounded-xl shadow-md hover:shadow-lg transition-shadow duration-300">
                     <CardHeader className="flex flex-row items-center space-x-4 p-0 mb-4">

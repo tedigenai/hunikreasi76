@@ -11,8 +11,8 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useSupabaseQuery, useSupabaseMutation } from "@/hooks/use-supabase-data";
 import { OfficeLocation, SocialMediaLink } from "@/types";
-import { MapPin, Image, Trash2, Edit, Share2 } from "lucide-react";
-import * as LucideIcons from "lucide-react";
+import { MapPin, Image, Trash2, Edit, Share2, Link as LinkIcon } from "lucide-react";
+import { icons } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { showSuccess, showError, showLoading, dismissToast } from "@/utils/toast";
 
@@ -26,8 +26,7 @@ const initialSocialFormState: Omit<SocialMediaLink, 'id' | 'created_at'> = {
   platform_name: "", url: "", icon_name: "Link", order_index: 0, is_visible: true,
 };
 
-// Optimize icon list loading by defining it outside the component
-const availableIcons = Object.keys(LucideIcons).filter(key => /^[A-Z]/.test(key) && key !== 'createReactComponent');
+const availableIcons = Object.keys(icons);
 
 const ContactLocationManagement = () => {
   // Office Location State
@@ -50,14 +49,17 @@ const ContactLocationManagement = () => {
   const socialDelete = useSupabaseMutation("social_media_links", "social_media_links", "delete");
 
   const iconOptions = useMemo(() => {
-    return availableIcons.map(iconName => (
-        <SelectItem key={iconName} value={iconName}>
-            <div className="flex items-center">
-                {React.createElement(LucideIcons[iconName as keyof typeof LucideIcons], { className: "inline h-4 w-4 mr-2" })}
-                {iconName}
-            </div>
-        </SelectItem>
-    ));
+    return availableIcons.map(iconName => {
+        const Icon = icons[iconName as keyof typeof icons];
+        return (
+            <SelectItem key={iconName} value={iconName}>
+                <div className="flex items-center">
+                    <Icon className="inline h-4 w-4 mr-2" />
+                    {iconName}
+                </div>
+            </SelectItem>
+        );
+    });
   }, []);
 
   useEffect(() => {
@@ -187,7 +189,7 @@ const ContactLocationManagement = () => {
                   <TableHeader><TableRow><TableHead>Ikon</TableHead><TableHead>Platform</TableHead><TableHead>URL</TableHead><TableHead className="text-right">Aksi</TableHead></TableRow></TableHeader>
                   <TableBody>
                     {socialLinks?.map(link => {
-                      const Icon = LucideIcons[link.icon_name as keyof typeof LucideIcons] || LucideIcons.Link;
+                      const Icon = icons[link.icon_name as keyof typeof icons] || LinkIcon;
                       return (
                         <TableRow key={link.id}>
                           <TableCell><Icon className="h-5 w-5"/></TableCell>

@@ -4,8 +4,8 @@ import Footer from "@/components/layout/Footer";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useSupabaseQuery } from "@/hooks/use-supabase-data";
 import { PageContent, OfficeLocation, SocialMediaLink } from "@/types";
-import { MapPin, ExternalLink } from "lucide-react";
-import * as LucideIcons from "lucide-react";
+import { MapPin, ExternalLink, Link as LinkIcon } from "lucide-react";
+import { icons } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useAppSettings } from "@/hooks/use-app-settings";
 
@@ -47,7 +47,7 @@ const Contact = () => {
         {sortedSocialLinks.length > 0 && (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 max-w-5xl mx-auto mb-16">
             {sortedSocialLinks.map(link => {
-              const Icon = LucideIcons[link.icon_name as keyof typeof LucideIcons] || LucideIcons.Link;
+              const Icon = icons[link.icon_name as keyof typeof icons] || LinkIcon;
               return (
                 <a key={link.id} href={link.url} target="_blank" rel="noopener noreferrer" className="group">
                   <Card className="h-full p-6 flex flex-col items-center text-center rounded-xl shadow-md hover:shadow-lg hover:border-primary transition-all duration-300">

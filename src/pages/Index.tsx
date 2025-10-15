@@ -1,18 +1,15 @@
-import React, { useState, useEffect } from "react";
+import React, { useMemo } from "react";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
-import { ProductService, Service, PageContent } from "@/types";
+import { ProductService, Service } from "@/types";
 import { useSupabaseQuery } from "@/hooks/use-supabase-data";
-import * as LucideIcons from "lucide-react";
+import { icons, HelpCircle, Palette, LayoutGrid, Zap, TreePine } from "lucide-react";
 import HeroSlider from "@/components/HeroSlider";
 import QuickActions from "@/components/QuickActions";
-import { Palette, LayoutGrid, Zap, TreePine } from "lucide-react";
 import { useAppSettings } from "@/hooks/use-app-settings";
-
-const LOCAL_STORAGE_KEY = "huni_kreasi_products_services";
 
 const popularCategories = [
   { icon: Palette, name: "Pengecatan Dinding", description: "Layanan cat interior dan eksterior profesional.", color: "text-red-500" },
@@ -24,15 +21,14 @@ const popularCategories = [
 const Index = () => {
   const { settings } = useAppSettings();
   const { data: services, isLoading: isLoadingServices } = useSupabaseQuery<Service>("services", "services");
-  const [featuredProductsServices, setFeaturedProductsServices] = useState<ProductService[]>([]);
+  const { data: allProducts, isLoading: isLoadingProducts } = useSupabaseQuery<ProductService>("products_services", "products_services");
 
-  useEffect(() => {
-    const storedItems = localStorage.getItem(LOCAL_STORAGE_KEY);
-    if (storedItems) {
-      const allItems: ProductService[] = JSON.parse(storedItems);
-      setFeaturedProductsServices(allItems.slice(-3).reverse());
-    }
-  }, []);
+  const featuredProductsServices = useMemo(() => {
+    if (!allProducts) return [];
+    return allProducts
+      .sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime())
+      .slice(0, 3);
+  }, [allProducts]);
 
   return (
     <div className="flex min-h-screen flex-col">
@@ -77,7 +73,7 @@ const Index = () => {
             ) : services && services.length > 0 ? (
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-8">
                 {services.map((category) => {
-                  const IconComponent = LucideIcons[category.icon_name as keyof typeof LucideIcons] || LucideIcons.HelpCircle;
+                  const IconComponent = icons[category.icon_name as keyof typeof icons] || HelpCircle;
                   return (
                     <Card key={category.id} className="flex flex-col items-center text-center p-6 rounded-xl shadow-md hover:shadow-lg transition-shadow duration-300 bg-huni-white dark:bg-card">
                       <div className="p-4 rounded-full bg-huni-blue-pastel/20 dark:bg-huni-blue-pastel-dark/20 mb-4">
@@ -104,32 +100,34 @@ const Index = () => {
             <h2 className="mb-12 text-4xl font-bold text-center text-primary dark:text-foreground">
               Proyek Terbaru Kami
             </h2>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-              {featuredProductsServices.map((item) => (
-                <Card key={item.id} className="overflow-hidden rounded-lg shadow-md hover:shadow-lg transition-shadow duration-300">
-                  {item.videoUrl ? (
-                    <video src={item.videoUrl} controls className="w-full h-48 object-cover" />
-                  ) : item.imageUrl ? (
-                    <img src={item.imageUrl} alt={item.title} className="w-full h-48 object-cover" />
-                  ) : (
-                    <div className="w-full h-48 bg-gray-200 flex items-center justify-center text-gray-500">
-                      Tidak ada media
-                    </div>
-                  )}
-                  <CardHeader>
-                    <CardTitle className="text-2xl font-semibold text-primary dark:text-foreground">
-                      {item.title}
-                    </CardTitle>
-                    <CardDescription className="text-lg text-muted-foreground">
-                      {item.price}
-                    </CardDescription>
-                  </CardHeader>
-                  <CardContent>
-                    <p className="text-muted-foreground">{item.description}</p>
-                  </CardContent>
-                </Card>
-              ))}
-            </div>
+            {isLoadingProducts ? <p className="text-center">Memuat proyek...</p> : (
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                {featuredProductsServices.map((item) => (
+                  <Card key={item.id} className="overflow-hidden rounded-lg shadow-md hover:shadow-lg transition-shadow duration-300">
+                    {item.videoUrl ? (
+                      <video src={item.videoUrl} controls className="w-full h-48 object-cover" />
+                    ) : item.imageUrl ? (
+                      <img src={item.imageUrl} alt={item.title} className="w-full h-48 object-cover" />
+                    ) : (
+                      <div className="w-full h-48 bg-gray-200 flex items-center justify-center text-gray-500">
+                        Tidak ada media
+                      </div>
+                    )}
+                    <CardHeader>
+                      <CardTitle className="text-2xl font-semibold text-primary dark:text-foreground">
+                        {item.title}
+                      </CardTitle>
+                      <CardDescription className="text-lg text-muted-foreground">
+                        {item.price}
+                      </CardDescription>
+                    </CardHeader>
+                    <CardContent>
+                      <p className="text-muted-foreground">{item.description}</p>
+                    </CardContent>
+                  </Card>
+                ))}
+              </div>
+            )}
             <div className="text-center mt-12">
               <Link to="/portfolio">
                 <Button size="lg" className="rounded-full px-8 py-4 text-lg bg-primary text-primary-foreground hover:bg-primary/90">

@@ -11,8 +11,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useSupabaseQuery, useSupabaseMutation } from "@/hooks/use-supabase-data";
 import { Service } from "@/types";
-import * as LucideIcons from "lucide-react";
-import { Trash2, Edit } from "lucide-react";
+import { icons, HelpCircle, Trash2, Edit } from "lucide-react";
 
 const initialFormState: Omit<Service, 'id' | 'created_at'> = {
   name: "",
@@ -20,8 +19,7 @@ const initialFormState: Omit<Service, 'id' | 'created_at'> = {
   icon_name: "Sparkles",
 };
 
-// Optimize icon list loading by defining it outside the component
-const availableIcons = Object.keys(LucideIcons).filter(key => /^[A-Z]/.test(key) && key !== 'createReactComponent');
+const availableIcons = Object.keys(icons);
 
 const ServiceManagement = () => {
   const { data: services, isLoading } = useSupabaseQuery<Service>("services", "services");
@@ -34,14 +32,17 @@ const ServiceManagement = () => {
   const deleteMutation = useSupabaseMutation("services", "services", "delete");
 
   const iconOptions = useMemo(() => {
-    return availableIcons.map((iconName) => (
-      <SelectItem key={iconName} value={iconName}>
-        <div className="flex items-center">
-          {React.createElement(LucideIcons[iconName as keyof typeof LucideIcons], { className: "inline h-4 w-4 mr-2" })}
-          {iconName}
-        </div>
-      </SelectItem>
-    ));
+    return availableIcons.map((iconName) => {
+      const Icon = icons[iconName as keyof typeof icons];
+      return (
+        <SelectItem key={iconName} value={iconName}>
+          <div className="flex items-center">
+            <Icon className="inline h-4 w-4 mr-2" />
+            {iconName}
+          </div>
+        </SelectItem>
+      );
+    });
   }, []);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
@@ -83,6 +84,8 @@ const ServiceManagement = () => {
     setIsEditing(false);
   };
 
+  const CurrentIcon = icons[formState.icon_name as keyof typeof icons] || HelpCircle;
+
   return (
     <div className="flex min-h-screen flex-col">
       <Header />
@@ -120,10 +123,7 @@ const ServiceManagement = () => {
                   </SelectContent>
                 </Select>
                 <p className="text-sm text-muted-foreground">
-                    Ikon saat ini: {formState.icon_name && LucideIcons[formState.icon_name as keyof typeof LucideIcons] ? 
-                        React.createElement(LucideIcons[formState.icon_name as keyof typeof LucideIcons], { className: "inline h-4 w-4 ml-1" }) : 
-                        "Ikon tidak ditemukan"
-                    }
+                    Ikon saat ini: <CurrentIcon className="inline h-4 w-4 ml-1" />
                 </p>
               </div>
 
@@ -155,7 +155,7 @@ const ServiceManagement = () => {
                   </TableHeader>
                   <TableBody>
                     {services.map((item) => {
-                        const IconComponent = LucideIcons[item.icon_name as keyof typeof LucideIcons] || LucideIcons.HelpCircle;
+                        const IconComponent = icons[item.icon_name as keyof typeof icons] || HelpCircle;
                         return (
                             <TableRow key={item.id}>
                                 <TableCell>
