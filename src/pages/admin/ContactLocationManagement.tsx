@@ -14,7 +14,7 @@ import { OfficeLocation, SocialMediaLink } from "@/types";
 import { MapPin, Image, Trash2, Edit, Share2, Link as LinkIcon } from "lucide-react";
 import { icons } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
-import { showSuccess, showError, showLoading, dismissToast } from "@/utils/toast";
+import { showError, showLoading, dismissToast } from "@/utils/toast";
 
 // Office Location Management
 const initialLocationFormState: Omit<OfficeLocation, 'id' | 'created_at'> = {
@@ -30,7 +30,7 @@ const availableIcons = Object.keys(icons);
 
 const ContactLocationManagement = () => {
   // Office Location State
-  const { data: locations, isLoading: isLoadingLocations, refetch: refetchLocations } = useSupabaseQuery<OfficeLocation>("office_locations", "office_locations");
+  const { data: locations, isLoading: isLoadingLocations } = useSupabaseQuery<OfficeLocation>("office_locations", "office_locations");
   const [locationForm, setLocationForm] = useState<Omit<OfficeLocation, 'created_at'>>(initialLocationFormState as Omit<OfficeLocation, 'created_at'>);
   const [currentLocationId, setCurrentLocationId] = useState<string | null>(null);
   const [imageFile, setImageFile] = useState<File | null>(null);
@@ -75,9 +75,12 @@ const ContactLocationManagement = () => {
     setLocationForm(prev => ({ ...prev, [e.target.id]: e.target.value }));
   };
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => setImageFile(e.target.files?.[0] || null);
+  
   const handleLocationSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    const loadingToastId = showLoading("Menyimpan lokasi...");
+    
+    const loadingToastId = imageFile ? showLoading("Mengunggah gambar...") : null;
+
     try {
       let newImageUrl = locationForm.image_url;
       if (imageFile) {
@@ -87,19 +90,21 @@ const ContactLocationManagement = () => {
         if (error) throw new Error(`Upload gagal: ${error.message}`);
         newImageUrl = supabase.storage.from('product_media').getPublicUrl(data.path).data.publicUrl;
       }
+      
+      if (loadingToastId) dismissToast(loadingToastId);
+
       const payload = { ...locationForm, image_url: newImageUrl };
+      
       if (isEditingLocation) {
-        await locationUpdate.mutateAsync({ ...payload, id: currentLocationId });
+        locationUpdate.mutate({ ...payload, id: currentLocationId });
       } else {
-        await locationInsert.mutateAsync(payload);
+        locationInsert.mutate(payload);
       }
-      refetchLocations();
+      
       setImageFile(null);
-      showSuccess("Lokasi berhasil disimpan!");
     } catch (error) {
-      showError(`Gagal: ${(error as Error).message}`);
-    } finally {
-      dismissToast(loadingToastId);
+      if (loadingToastId) dismissToast(loadingToastId);
+      showError(`Gagal menyimpan lokasi: ${(error as Error).message}`);
     }
   };
 
