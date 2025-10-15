@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
-import { Menu } from "lucide-react";
+import { Menu, LayoutDashboard } from "lucide-react";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { showSuccess } from "@/utils/toast";
@@ -11,16 +11,17 @@ const Header = () => {
   const isMobile = useIsMobile();
   const navigate = useNavigate();
   const location = useLocation();
-  const [isLoggedIn, setIsLoggedIn] = useState(false);
+  const [userRole, setUserRole] = useState<string | null>(null);
 
   useEffect(() => {
-    const loggedInStatus = localStorage.getItem("isLoggedIn") === "true";
-    setIsLoggedIn(loggedInStatus);
+    const role = localStorage.getItem("userRole");
+    setUserRole(role);
   }, [location.pathname]);
 
   const handleLogout = () => {
     localStorage.removeItem("isLoggedIn");
-    setIsLoggedIn(false);
+    localStorage.removeItem("userRole");
+    setUserRole(null);
     showSuccess("Anda telah logout.");
     navigate("/login");
   };
@@ -42,7 +43,16 @@ const Header = () => {
     </>
   );
 
-  const authButton = isLoggedIn ? (
+  const adminDashboardButton = userRole === 'admin' ? (
+    <Link to="/admin-dashboard">
+      <Button variant="secondary" className="rounded-lg px-4 py-3 text-lg flex items-center space-x-2">
+        <LayoutDashboard className="h-5 w-5" />
+        <span className="hidden md:inline">Admin Dashboard</span>
+      </Button>
+    </Link>
+  ) : null;
+
+  const authButton = userRole ? (
     <Button onClick={handleLogout} className="rounded-lg px-6 py-3 text-lg">
       Logout
     </Button>
@@ -56,7 +66,6 @@ const Header = () => {
     <header className="sticky top-0 z-50 w-full border-b bg-huni-white/90 backdrop-blur-sm dark:bg-background/90">
       <div className="container flex h-16 items-center justify-between">
         <Link to="/" className="flex items-center space-x-2">
-          {/* Menggunakan komponen Logo baru */}
           <Logo variant="horizontal" />
         </Link>
 
@@ -71,6 +80,7 @@ const Header = () => {
             <SheetContent side="right" className="w-[300px] sm:w-[400px]">
               <nav className="flex flex-col gap-4 p-6">
                 {commonNavLinks}
+                {adminDashboardButton}
                 {authButton}
               </nav>
             </SheetContent>
@@ -78,6 +88,7 @@ const Header = () => {
         ) : (
           <nav className="hidden md:flex items-center space-x-6">
             {commonNavLinks}
+            {adminDashboardButton}
             {authButton}
           </nav>
         )}

@@ -19,7 +19,8 @@ const AdminLogin = () => {
     e.preventDefault();
     // --- LOGIKA OTENTIKASI SEMENTARA UNTUK SUPER ADMIN ---
     if (email === SUPER_ADMIN_EMAIL && password === SUPER_ADMIN_PASSWORD) {
-      localStorage.setItem("isLoggedIn", "true"); // Set login status
+      localStorage.setItem("isLoggedIn", "true"); 
+      localStorage.setItem("userRole", "admin"); // Set role to admin
       showSuccess("Login berhasil! Selamat datang, Super Admin.");
       navigate("/admin-dashboard");
     } else {

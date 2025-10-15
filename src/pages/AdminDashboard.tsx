@@ -3,17 +3,10 @@ import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { useNavigate, Link } from "react-router-dom";
-import { showSuccess } from "@/utils/toast";
+import { Link } from "react-router-dom";
 
 const AdminDashboard = () => {
-  const navigate = useNavigate();
-
-  const handleLogout = () => {
-    localStorage.removeItem("isLoggedIn"); // Clear login status
-    showSuccess("Anda telah logout.");
-    navigate("/login"); // Mengarahkan ke UserLogin setelah logout
-  };
+  // Removed handleLogout and navigate since logout is handled in Header
 
   return (
     <div className="flex min-h-screen flex-col">
@@ -89,9 +82,7 @@ const AdminDashboard = () => {
                 </Button>
               </Card>
             </div>
-            <Button onClick={handleLogout} className="mt-6 rounded-lg px-6 py-3 text-lg bg-destructive hover:bg-destructive/90">
-              Logout
-            </Button>
+            {/* Removed Logout button */}
           </CardContent>
         </Card>
       </main>

@@ -25,7 +25,8 @@ const UserLogin = () => {
     // --- LOGIKA OTENTIKASI SEMENTARA UNTUK PENGGUNA BIASA ---
     // Semua email selain admin diizinkan login tanpa validasi password
     if (email && password) {
-      localStorage.setItem("isLoggedIn", "true"); // Set login status
+      localStorage.setItem("isLoggedIn", "true"); 
+      localStorage.setItem("userRole", "user"); // Set role to user
       showSuccess(`Login berhasil! Selamat datang, ${email}.`);
       navigate("/"); // Arahkan ke beranda atau dashboard pengguna
     } else {
