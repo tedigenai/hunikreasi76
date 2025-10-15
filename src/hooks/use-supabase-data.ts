@@ -21,7 +21,8 @@ export const useSupabaseQuery = <T>(tableName: string, key: string) => {
 export const useSupabaseMutation = (
   tableName: string,
   key: string,
-  action: 'insert' | 'update' | 'delete'
+  action: 'insert' | 'update' | 'delete',
+  primaryKeyColumn: string = 'id' // Added parameter for custom primary key
 ) => {
   const queryClient = useQueryClient();
 
@@ -30,9 +31,11 @@ export const useSupabaseMutation = (
     if (action === 'insert') {
       result = await supabase.from(tableName).insert(item).select();
     } else if (action === 'update') {
-      result = await supabase.from(tableName).update(item).eq('id', item.id).select();
+      // Use the custom primary key for the 'eq' filter
+      result = await supabase.from(tableName).update(item).eq(primaryKeyColumn, item[primaryKeyColumn]).select();
     } else if (action === 'delete') {
-      result = await supabase.from(tableName).delete().eq('id', item.id);
+      // Use the custom primary key for the 'eq' filter
+      result = await supabase.from(tableName).delete().eq(primaryKeyColumn, item[primaryKeyColumn]);
     }
 
     if (result.error) throw new Error(result.error.message);

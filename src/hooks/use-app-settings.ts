@@ -21,6 +21,7 @@ export const useAppSettings = () => {
 
 // Mutation hook for updating settings (used in admin page)
 export const useUpdateSetting = () => {
-    const updateMutation = useSupabaseMutation("app_settings", "app_settings", "update");
+    // Specify 'key' as the primary key column for the app_settings table
+    const updateMutation = useSupabaseMutation("app_settings", "app_settings", "update", "key");
     return updateMutation;
 }
