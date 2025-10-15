@@ -84,17 +84,13 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   }, []);
 
   const signOut = async () => {
-    setIsLoading(true);
     const { error } = await supabase.auth.signOut();
     if (error) {
       showError("Gagal logout: " + error.message);
     } else {
-      setRole(null);
-      setUser(null);
-      setSession(null);
       showSuccess("Anda telah logout.");
+      // State will be cleared by the onAuthStateChange listener.
     }
-    setIsLoading(false);
   };
 
   return (
