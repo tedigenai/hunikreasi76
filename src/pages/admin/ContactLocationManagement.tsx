@@ -11,7 +11,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useSupabaseQuery, useSupabaseMutation } from "@/hooks/use-supabase-data";
 import { OfficeLocation, SocialMediaLink } from "@/types";
-import { MapPin, Image, Trash2, Edit, Share2, Link as LinkIcon, Loader2 } from "lucide-react";
+import { MapPin, Image, Trash2, Edit, Share2, Link as LinkIcon, Loader2, HelpCircle } from "lucide-react";
 import { icons } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { showError, showLoading, dismissToast, showSuccess } from "@/utils/toast";
@@ -45,6 +45,7 @@ const ContactLocationManagement = () => {
   // Mutations
   const locationInsert = useSupabaseMutation("office_locations", "office_locations", "insert");
   const locationUpdate = useSupabaseMutation("office_locations", "office_locations", "update");
+  const locationDelete = useSupabaseMutation("office_locations", "office_locations", "delete");
   const socialInsert = useSupabaseMutation("social_media_links", "social_media_links", "insert");
   const socialUpdate = useSupabaseMutation("social_media_links", "social_media_links", "update");
   const socialDelete = useSupabaseMutation("social_media_links", "social_media_links", "delete");
@@ -69,7 +70,6 @@ const ContactLocationManagement = () => {
       setLocationForm(locationData);
       setCurrentLocationId(locationData.id);
     } else {
-      // If no location exists, ensure form is reset for insertion
       setLocationForm(initialLocationFormState as Omit<OfficeLocation, 'created_at'>);
       setCurrentLocationId(null);
     }
@@ -93,9 +93,9 @@ const ContactLocationManagement = () => {
         return;
     }
 
+    setIsUploading(true);
     const actionText = isEditingLocation ? "Memperbarui lokasi..." : "Menyimpan lokasi baru...";
     const loadingToastId = showLoading(actionText);
-    setIsUploading(true); // Start uploading/mutation indicator
 
     try {
       let newImageUrl = locationForm.image_url;
@@ -120,15 +120,12 @@ const ContactLocationManagement = () => {
       
       // 2. Execute database mutation
       if (isEditingLocation && currentLocationId) {
-        // Use mutateAsync to wait for the result before showing success
         await locationUpdate.mutateAsync({ ...payload, id: currentLocationId });
       } else {
-        // For insertion, we don't pass the ID
         const { id, ...insertPayload } = payload;
         await locationInsert.mutateAsync(insertPayload);
       }
       
-      // 3. Success feedback and cleanup
       showSuccess(`Lokasi berhasil di${isEditingLocation ? 'perbarui' : 'simpan'}!`);
       setImageFile(null);
       
@@ -136,7 +133,15 @@ const ContactLocationManagement = () => {
       showError(`Gagal menyimpan lokasi: ${(error as Error).message}`);
     } finally {
       dismissToast(loadingToastId);
-      setIsUploading(false); // Stop uploading/mutation indicator
+      setIsUploading(false);
+    }
+  };
+
+  const handleDeleteLocation = () => {
+    if (currentLocationId && window.confirm("Apakah Anda yakin ingin menghapus lokasi kantor ini? Ini akan menghapus semua data lokasi.")) {
+        locationDelete.mutate({ id: currentLocationId });
+        setCurrentLocationId(null);
+        setLocationForm(initialLocationFormState as Omit<OfficeLocation, 'created_at'>);
     }
   };
 
@@ -169,8 +174,8 @@ const ContactLocationManagement = () => {
     setIsEditingSocial(false);
   };
   
-  // Combine local uploading state with mutation pending states
-  const isLocationSubmitting = isUploading || locationInsert.isPending || locationUpdate.isPending;
+  const isLocationSubmitting = isUploading || locationInsert.isPending || locationUpdate.isPending || locationDelete.isPending;
+  const CurrentSocialIcon = icons[socialForm.icon_name as keyof typeof icons] || HelpCircle;
 
   return (
     <div className="flex min-h-screen flex-col">
@@ -189,11 +194,28 @@ const ContactLocationManagement = () => {
               <h3 className="text-2xl font-semibold mb-4 border-b pb-2">Lokasi Kantor</h3>
               {isLoadingLocations ? <p>Memuat data lokasi...</p> : (
                 <form onSubmit={handleLocationSubmit} className="space-y-4">
+                  <h4 className="text-lg font-medium text-muted-foreground">
+                    {isEditingLocation ? "Perbarui Lokasi Kantor Utama" : "Tambahkan Lokasi Kantor Utama"}
+                  </h4>
+                  
                   {/* Location form fields */}
-                  <Input id="name" value={locationForm.name} onChange={handleLocationChange} placeholder="Nama Lokasi" required />
-                  <Textarea id="address" value={locationForm.address} onChange={handleLocationChange} placeholder="Alamat Lengkap" required />
-                  <Input id="google_maps_embed_url" value={locationForm.google_maps_embed_url} onChange={handleLocationChange} placeholder="URL Embed Google Maps" required />
-                  <Textarea id="description" value={locationForm.description || ""} onChange={handleLocationChange} placeholder="Keterangan Tambahan" />
+                  <div className="grid gap-2">
+                    <Label htmlFor="name">Nama Lokasi</Label>
+                    <Input id="name" value={locationForm.name} onChange={handleLocationChange} placeholder="Nama Lokasi" required />
+                  </div>
+                  <div className="grid gap-2">
+                    <Label htmlFor="address">Alamat Lengkap</Label>
+                    <Textarea id="address" value={locationForm.address} onChange={handleLocationChange} placeholder="Alamat Lengkap" required />
+                  </div>
+                  <div className="grid gap-2">
+                    <Label htmlFor="google_maps_embed_url">URL Embed Google Maps</Label>
+                    <Input id="google_maps_embed_url" value={locationForm.google_maps_embed_url} onChange={handleLocationChange} placeholder="URL Embed Google Maps" required />
+                    <p className="text-xs text-muted-foreground">Dapatkan URL embed dari Google Maps (Share -> Embed a map).</p>
+                  </div>
+                  <div className="grid gap-2">
+                    <Label htmlFor="description">Keterangan Tambahan</Label>
+                    <Textarea id="description" value={locationForm.description || ""} onChange={handleLocationChange} placeholder="Keterangan Tambahan" />
+                  </div>
                   
                   <div className="grid gap-2">
                     <Label htmlFor="imageFile"><Image className="h-4 w-4 mr-2 inline"/>Unggah Foto Kantor</Label>
@@ -209,10 +231,17 @@ const ContactLocationManagement = () => {
                     {imageFile && <p className="text-sm text-primary">File baru siap diunggah: {imageFile.name}</p>}
                   </div>
                   
-                  <Button type="submit" disabled={isLocationSubmitting}>
-                    {isLocationSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                    {isEditingLocation ? "Perbarui Lokasi" : "Simpan Lokasi"}
-                  </Button>
+                  <div className="flex gap-4 pt-2">
+                    <Button type="submit" disabled={isLocationSubmitting}>
+                      {isLocationSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                      {isEditingLocation ? "Perbarui Lokasi" : "Simpan Lokasi"}
+                    </Button>
+                    {isEditingLocation && (
+                        <Button type="button" variant="destructive" onClick={handleDeleteLocation} disabled={isLocationSubmitting}>
+                            <Trash2 className="mr-2 h-4 w-4" /> Hapus Lokasi
+                        </Button>
+                    )}
+                  </div>
                 </form>
               )}
             </div>
@@ -223,14 +252,26 @@ const ContactLocationManagement = () => {
               <form onSubmit={handleSocialSubmit} className="space-y-4 mb-6">
                 <h4 className="text-lg font-medium">{isEditingSocial ? "Edit Tautan" : "Tambah Tautan Baru"}</h4>
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                  <Input id="platform_name" value={socialForm.platform_name} onChange={handleSocialChange} placeholder="Nama Platform (e.g., Instagram)" required />
-                  <Input id="url" value={socialForm.url} onChange={handleSocialChange} placeholder="URL Lengkap" required />
-                  <Select value={socialForm.icon_name} onValueChange={value => setSocialForm(p => ({...p, icon_name: value}))}>
-                    <SelectTrigger><SelectValue placeholder="Pilih Ikon" /></SelectTrigger>
-                    <SelectContent>
-                      {iconOptions}
-                    </SelectContent>
-                  </Select>
+                  <div className="grid gap-2">
+                    <Label htmlFor="platform_name">Nama Platform</Label>
+                    <Input id="platform_name" value={socialForm.platform_name} onChange={handleSocialChange} placeholder="e.g., Instagram" required />
+                  </div>
+                  <div className="grid gap-2">
+                    <Label htmlFor="url">URL Lengkap</Label>
+                    <Input id="url" value={socialForm.url} onChange={handleSocialChange} placeholder="URL Lengkap" required />
+                  </div>
+                  <div className="grid gap-2">
+                    <Label htmlFor="icon_name">Pilih Ikon</Label>
+                    <Select value={socialForm.icon_name} onValueChange={value => setSocialForm(p => ({...p, icon_name: value}))}>
+                      <SelectTrigger><SelectValue placeholder="Pilih Ikon" /></SelectTrigger>
+                      <SelectContent>
+                        {iconOptions}
+                      </SelectContent>
+                    </Select>
+                    <p className="text-sm text-muted-foreground">
+                        Ikon saat ini: <CurrentSocialIcon className="inline h-4 w-4 ml-1" />
+                    </p>
+                  </div>
                 </div>
                 <div className="flex items-center gap-4">
                     <Button type="submit" disabled={socialInsert.isPending || socialUpdate.isPending}>{isEditingSocial ? "Perbarui" : "Tambah"}</Button>
