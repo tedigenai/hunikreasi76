@@ -1,20 +1,13 @@
-import React, { useState, useEffect } from "react";
+import React from "react";
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { ProductService } from "@/types";
-
-const LOCAL_STORAGE_KEY = "huni_kreasi_products_services";
+import { useSupabaseQuery } from "@/hooks/use-supabase-data";
+import { Skeleton } from "@/components/ui/skeleton";
 
 const Portfolio = () => {
-  const [productsServices, setProductsServices] = useState<ProductService[]>([]);
-
-  useEffect(() => {
-    const storedItems = localStorage.getItem(LOCAL_STORAGE_KEY);
-    if (storedItems) {
-      setProductsServices(JSON.parse(storedItems));
-    }
-  }, []);
+  const { data: productsServices, isLoading } = useSupabaseQuery<ProductService>("products_services", "products_services");
 
   return (
     <div className="flex min-h-screen flex-col">
@@ -24,7 +17,23 @@ const Portfolio = () => {
           Portofolio Kami
         </h1>
 
-        {productsServices.length === 0 ? (
+        {isLoading ? (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
+            {Array.from({ length: 3 }).map((_, i) => (
+              <Card key={i} className="overflow-hidden rounded-lg">
+                <Skeleton className="w-full h-48" />
+                <CardHeader>
+                  <Skeleton className="h-6 w-3/4 mb-2" />
+                  <Skeleton className="h-4 w-1/2" />
+                </CardHeader>
+                <CardContent>
+                  <Skeleton className="h-4 w-full" />
+                  <Skeleton className="h-4 w-full mt-2" />
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+        ) : !productsServices || productsServices.length === 0 ? (
           <p className="text-center text-muted-foreground text-lg">
             Belum ada produk atau jasa yang tersedia di portofolio.
           </p>

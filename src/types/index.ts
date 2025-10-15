@@ -5,6 +5,7 @@ export interface ProductService {
   price: string; // Store as string for flexibility (e.g., "Rp 1.000.000")
   imageUrl?: string;
   videoUrl?: string;
+  created_at: string;
 }
 
 export interface Service {

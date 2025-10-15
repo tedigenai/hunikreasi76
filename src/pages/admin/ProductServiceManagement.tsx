@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import { Link } from "react-router-dom";
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
@@ -12,16 +12,18 @@ import { showSuccess, showError, showLoading, dismissToast } from "@/utils/toast
 import { ProductService } from "@/types";
 import { supabase } from "@/integrations/supabase/client";
 import { Trash2 } from "lucide-react";
-
-const LOCAL_STORAGE_KEY = "huni_kreasi_products_services";
+import { useSupabaseQuery, useSupabaseMutation } from "@/hooks/use-supabase-data";
 
 const ProductServiceManagement = () => {
-  const [productsServices, setProductsServices] = useState<ProductService[]>([]);
+  const { data: productsServices, isLoading } = useSupabaseQuery<ProductService>("products_services", "products_services");
+  const insertMutation = useSupabaseMutation("products_services", "products_services", "insert");
+  const updateMutation = useSupabaseMutation("products_services", "products_services", "update");
+  const deleteMutation = useSupabaseMutation("products_services", "products_services", "delete");
+
   const [imageFile, setImageFile] = useState<File | null>(null);
   const [videoFile, setVideoFile] = useState<File | null>(null);
   
-  const [formState, setFormState] = useState<ProductService>({
-    id: "",
+  const [formState, setFormState] = useState<Partial<ProductService>>({
     title: "",
     description: "",
     price: "",
@@ -29,17 +31,6 @@ const ProductServiceManagement = () => {
     videoUrl: "",
   });
   const [isEditing, setIsEditing] = useState(false);
-
-  useEffect(() => {
-    const storedItems = localStorage.getItem(LOCAL_STORAGE_KEY);
-    if (storedItems) {
-      setProductsServices(JSON.parse(storedItems));
-    }
-  }, []);
-
-  useEffect(() => {
-    localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(productsServices));
-  }, [productsServices]);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const { id, value } = e.target;
@@ -70,8 +61,7 @@ const ProductServiceManagement = () => {
 
     if (error) {
       console.error("Upload error:", error);
-      showError(`Gagal mengunggah file: ${error.message}`);
-      return null;
+      throw new Error(`Gagal mengunggah file: ${error.message}`);
     }
 
     const { data: publicUrlData } = supabase.storage
@@ -95,43 +85,37 @@ const ProductServiceManagement = () => {
 
     const loadingToastId = showLoading(isEditing ? "Memperbarui produk/jasa..." : "Menambahkan produk/jasa...");
 
-    let newImageUrl = formState.imageUrl;
-    let newVideoUrl = formState.videoUrl;
-
     try {
-        // 1. Handle Image Upload
+        let newImageUrl = formState.imageUrl;
+        let newVideoUrl = formState.videoUrl;
+
         if (imageFile) {
             newImageUrl = await uploadFile(imageFile, 'images');
             if (!newImageUrl) throw new Error("Gagal mengunggah gambar.");
         }
 
-        // 2. Handle Video Upload
         if (videoFile) {
             newVideoUrl = await uploadFile(videoFile, 'videos');
             if (!newVideoUrl) throw new Error("Gagal mengunggah video.");
         }
 
-        const updatedFormState = {
+        const payload = {
             ...formState,
             imageUrl: newImageUrl || undefined,
             videoUrl: newVideoUrl || undefined,
         };
 
         if (isEditing) {
-            setProductsServices((prev) =>
-                prev.map((item) => (item.id === formState.id ? updatedFormState : item))
-            );
-            showSuccess("Produk/jasa berhasil diperbarui!");
+            updateMutation.mutate(payload);
         } else {
-            const newItem = { ...updatedFormState, id: crypto.randomUUID() };
-            setProductsServices((prev) => [...prev, newItem]);
-            showSuccess("Produk/jasa berhasil ditambahkan!");
+            const { id, ...insertPayload } = payload;
+            insertMutation.mutate(insertPayload);
         }
         resetForm();
 
     } catch (error) {
         console.error(error);
-        showError("Terjadi kesalahan saat menyimpan data.");
+        showError(`Terjadi kesalahan saat menyimpan data: ${(error as Error).message}`);
     } finally {
         dismissToast(loadingToastId);
     }
@@ -140,24 +124,19 @@ const ProductServiceManagement = () => {
   const handleEdit = (item: ProductService) => {
     setFormState(item);
     setIsEditing(true);
-    setImageFile(null); // Clear file inputs on edit
+    setImageFile(null);
     setVideoFile(null);
   };
 
   const handleDelete = (id: string) => {
     if (window.confirm("Apakah Anda yakin ingin menghapus produk/jasa ini?")) {
-      // NOTE: Deleting files from Supabase Storage upon item deletion is complex
-      // and requires server-side logic (Edge Functions) or Service Role access.
-      // For this client-side implementation, we only remove the metadata from localStorage.
-      setProductsServices((prev) => prev.filter((item) => item.id !== id));
-      showSuccess("Produk/jasa berhasil dihapus.");
+      deleteMutation.mutate({ id });
       resetForm();
     }
   };
 
   const resetForm = () => {
     setFormState({
-      id: "",
       title: "",
       description: "",
       price: "",
@@ -195,15 +174,9 @@ const ProductServiceManagement = () => {
                 <Input id="price" value={formState.price} onChange={handleChange} required />
               </div>
               
-              {/* Image Upload Field */}
               <div className="grid gap-2">
                 <Label htmlFor="imageFile">Unggah Gambar {isEditing && formState.imageUrl && "(Ganti Gambar)"}</Label>
-                <Input 
-                  id="imageFile" 
-                  type="file" 
-                  accept="image/*" 
-                  onChange={(e) => handleFileChange(e, 'image')} 
-                />
+                <Input id="imageFile" type="file" accept="image/*" onChange={(e) => handleFileChange(e, 'image')} />
                 {isEditing && formState.imageUrl && !imageFile && (
                     <div className="flex items-center space-x-2 text-sm text-muted-foreground">
                         <img src={formState.imageUrl} alt="Current" className="h-12 w-12 object-cover rounded-md border" />
@@ -212,15 +185,9 @@ const ProductServiceManagement = () => {
                 )}
               </div>
 
-              {/* Video Upload Field */}
               <div className="grid gap-2">
                 <Label htmlFor="videoFile">Unggah Video {isEditing && formState.videoUrl && "(Ganti Video)"}</Label>
-                <Input 
-                  id="videoFile" 
-                  type="file" 
-                  accept="video/*" 
-                  onChange={(e) => handleFileChange(e, 'video')} 
-                />
+                <Input id="videoFile" type="file" accept="video/*" onChange={(e) => handleFileChange(e, 'video')} />
                 {isEditing && formState.videoUrl && !videoFile && (
                     <div className="flex items-center space-x-2 text-sm text-muted-foreground">
                         <video src={formState.videoUrl} controls className="h-12 w-20 object-cover rounded-md border" />
@@ -230,7 +197,7 @@ const ProductServiceManagement = () => {
               </div>
 
               <div className="flex gap-4">
-                <Button type="submit" className="rounded-lg px-6 py-3 text-lg">
+                <Button type="submit" className="rounded-lg px-6 py-3 text-lg" disabled={insertMutation.isPending || updateMutation.isPending}>
                   {isEditing ? "Perbarui Produk/Jasa" : "Tambah Produk/Jasa"}
                 </Button>
                 {isEditing && (
@@ -242,7 +209,7 @@ const ProductServiceManagement = () => {
             </form>
 
             <h3 className="text-2xl font-bold text-primary mt-8">Daftar Produk & Jasa</h3>
-            {productsServices.length === 0 ? (
+            {isLoading ? <p>Memuat data...</p> : (productsServices || []).length === 0 ? (
               <p className="text-muted-foreground">Belum ada produk atau jasa yang ditambahkan.</p>
             ) : (
               <div className="overflow-x-auto">
@@ -256,7 +223,7 @@ const ProductServiceManagement = () => {
                     </TableRow>
                   </TableHeader>
                   <TableBody>
-                    {productsServices.map((item) => (
+                    {productsServices?.map((item) => (
                       <TableRow key={item.id}>
                         <TableCell className="font-medium">{item.title}</TableCell>
                         <TableCell>{item.price}</TableCell>

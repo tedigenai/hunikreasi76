@@ -17,39 +17,68 @@ export const useSupabaseQuery = <T>(tableName: string, key: string) => {
   });
 };
 
-// Generic mutation hook for CRUD operations
-export const useSupabaseMutation = (
+// Generic mutation hook for CRUD operations with optimistic updates
+export const useSupabaseMutation = <T extends { [key: string]: any }>(
   tableName: string,
   key: string,
   action: 'insert' | 'update' | 'delete',
-  primaryKeyColumn: string = 'id' // Added parameter for custom primary key
+  primaryKeyColumn: string = 'id'
 ) => {
   const queryClient = useQueryClient();
 
-  const mutationFn = async (item: any) => {
+  const mutationFn = async (item: Partial<T>): Promise<T[] | null> => {
     let result;
     if (action === 'insert') {
-      result = await supabase.from(tableName).insert(item).select();
+      result = await supabase.from(tableName).insert(item as T).select();
     } else if (action === 'update') {
-      // Use the custom primary key for the 'eq' filter
-      result = await supabase.from(tableName).update(item).eq(primaryKeyColumn, item[primaryKeyColumn]).select();
+      const { [primaryKeyColumn]: pk, ...updateData } = item;
+      if (!pk) throw new Error(`Primary key '${primaryKeyColumn}' is required for update.`);
+      result = await supabase.from(tableName).update(updateData).eq(primaryKeyColumn, pk).select();
     } else if (action === 'delete') {
-      // Use the custom primary key for the 'eq' filter
-      result = await supabase.from(tableName).delete().eq(primaryKeyColumn, item[primaryKeyColumn]);
+      const pk = item[primaryKeyColumn];
+      if (!pk) throw new Error(`Primary key '${primaryKeyColumn}' is required for delete.`);
+      result = await supabase.from(tableName).delete().eq(primaryKeyColumn, pk);
+    } else {
+        throw new Error(`Invalid action: ${action}`);
     }
 
     if (result.error) throw new Error(result.error.message);
-    return result.data;
+    return result.data as T[] | null;
   };
 
-  return useMutation({
+  return useMutation<T[] | null, Error, Partial<T>, { previousData: T[] | undefined }>({
     mutationFn,
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: [key] });
-      showSuccess(`${key} berhasil di${action === 'insert' ? 'tambahkan' : action === 'update' ? 'perbarui' : 'hapus'}!`);
+    onMutate: async (newItem) => {
+      await queryClient.cancelQueries({ queryKey: [key] });
+      const previousData = queryClient.getQueryData<T[]>([key]);
+      queryClient.setQueryData<T[]>([key], (oldData = []) => {
+        if (action === 'insert') {
+          const tempItem = { ...newItem, [primaryKeyColumn]: `temp-${Date.now()}` } as T;
+          return [...oldData, tempItem];
+        }
+        if (action === 'update') {
+          return oldData.map((item) =>
+            item[primaryKeyColumn] === newItem[primaryKeyColumn] ? { ...item, ...newItem } : item
+          );
+        }
+        if (action === 'delete') {
+          return oldData.filter((item) => item[primaryKeyColumn] !== newItem[primaryKeyColumn]);
+        }
+        return oldData;
+      });
+      return { previousData };
     },
-    onError: (error) => {
-      showError(`Gagal ${action}: ${error.message}. Pastikan Anda sudah login sebagai admin Supabase.`);
+    onError: (err, newItem, context) => {
+      if (context?.previousData) {
+        queryClient.setQueryData([key], context.previousData);
+      }
+      showError(`Gagal ${action}: ${err.message}.`);
+    },
+    onSettled: (data, error) => {
+      queryClient.invalidateQueries({ queryKey: [key] });
+      if (!error) {
+        showSuccess(`${key} berhasil di${action === 'insert' ? 'tambahkan' : action === 'update' ? 'perbarui' : 'hapus'}!`);
+      }
     },
   });
 };
