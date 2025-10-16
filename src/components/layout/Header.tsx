@@ -28,7 +28,9 @@ const Header = () => {
     .sort((a, b) => a.order_index - b.order_index) || [];
 
   const handleLogout = async () => {
+    // Call signOut which handles Supabase logout and state cleanup
     await signOut();
+    // Navigate to login page after successful sign out (or if an error occurred, the toast handles feedback)
     navigate("/login");
   };
 
