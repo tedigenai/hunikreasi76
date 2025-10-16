@@ -47,33 +47,9 @@ const Contact = () => {
           <p className="text-xl text-muted-foreground max-w-3xl mx-auto">{content}</p>
         </div>
 
-        {isLoadingSocials ? (
-            <div className="flex justify-center"><Loader2 className="h-6 w-6 animate-spin text-primary" /></div>
-        ) : sortedSocialLinks.length > 0 && (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 max-w-5xl mx-auto mb-16">
-            {sortedSocialLinks.map(link => {
-              const Icon = icons[link.icon_name as keyof typeof icons] || LinkIcon;
-              return (
-                <a key={link.id} href={link.url} target="_blank" rel="noopener noreferrer" className="group">
-                  <Card className="h-full p-6 flex flex-col items-center text-center rounded-xl shadow-md hover:shadow-lg hover:border-primary transition-all duration-300">
-                    <div className="p-3 rounded-full bg-primary/10 mb-4">
-                      <Icon className="h-8 w-8 text-primary" />
-                    </div>
-                    <CardTitle className="text-xl font-semibold text-primary dark:text-foreground group-hover:text-primary/90">
-                      {link.platform_name}
-                    </CardTitle>
-                    <CardContent className="p-0 mt-2 text-muted-foreground">
-                      <p>{getDisplayUrl(link.platform_name, link.url)}</p>
-                    </CardContent>
-                  </Card>
-                </a>
-              );
-            })}
-          </div>
-        )}
-
+        {/* START: Office Location Section (New Position: Above Social Media) */}
         {showMap && (
-            <section className="mt-12">
+            <section className="mt-12 mb-16">
                 <h2 className="text-3xl font-bold text-primary dark:text-foreground mb-6 text-center">
                     Lokasi Kantor Kami
                 </h2>
@@ -108,6 +84,34 @@ const Contact = () => {
                 )}
             </section>
         )}
+        {/* END: Office Location Section */}
+
+        {/* START: Social Media Links */}
+        {isLoadingSocials ? (
+            <div className="flex justify-center"><Loader2 className="h-6 w-6 animate-spin text-primary" /></div>
+        ) : sortedSocialLinks.length > 0 && (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 max-w-5xl mx-auto">
+            {sortedSocialLinks.map(link => {
+              const Icon = icons[link.icon_name as keyof typeof icons] || LinkIcon;
+              return (
+                <a key={link.id} href={link.url} target="_blank" rel="noopener noreferrer" className="group">
+                  <Card className="h-full p-6 flex flex-col items-center text-center rounded-xl shadow-md hover:shadow-lg hover:border-primary transition-all duration-300">
+                    <div className="p-3 rounded-full bg-primary/10 mb-4">
+                      <Icon className="h-8 w-8 text-primary" />
+                    </div>
+                    <CardTitle className="text-xl font-semibold text-primary dark:text-foreground group-hover:text-primary/90">
+                      {link.platform_name}
+                    </CardTitle>
+                    <CardContent className="p-0 mt-2 text-muted-foreground">
+                      <p>{getDisplayUrl(link.platform_name, link.url)}</p>
+                    </CardContent>
+                  </Card>
+                </a>
+              );
+            })}
+          </div>
+        )}
+        {/* END: Social Media Links */}
       </main>
       <Footer />
     </div>
