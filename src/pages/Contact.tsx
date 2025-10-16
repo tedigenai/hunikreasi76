@@ -4,16 +4,17 @@ import Footer from "@/components/layout/Footer";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useSupabaseQuery } from "@/hooks/use-supabase-data";
 import { PageContent, OfficeLocation, SocialMediaLink } from "@/types";
-import { MapPin, ExternalLink, Link as LinkIcon } from "lucide-react";
+import { MapPin, ExternalLink, Link as LinkIcon, Loader2 } from "lucide-react";
 import { icons } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useAppSettings } from "@/hooks/use-app-settings";
+import { Skeleton } from "@/components/ui/skeleton";
 
 const Contact = () => {
-  const { settings } = useAppSettings();
-  const { data: pages } = useSupabaseQuery<PageContent>("pages", "pages");
-  const { data: locations } = useSupabaseQuery<OfficeLocation>("office_locations", "office_locations");
-  const { data: socialLinks } = useSupabaseQuery<SocialMediaLink>("social_media_links", "social_media_links");
+  const { settings, isLoading: isLoadingSettings } = useAppSettings();
+  const { data: pages, isLoading: isLoadingPages } = useSupabaseQuery<PageContent>("pages", "pages");
+  const { data: locations, isLoading: isLoadingLocations } = useSupabaseQuery<OfficeLocation>("office_locations", "office_locations");
+  const { data: socialLinks, isLoading: isLoadingSocials } = useSupabaseQuery<SocialMediaLink>("social_media_links", "social_media_links");
   
   const contactPageContent = pages?.find(p => p.slug === 'contact');
   const officeLocation = locations?.[0];
@@ -35,6 +36,8 @@ const Contact = () => {
     }
   };
 
+  const showMap = settings.feature_show_contact_map === 'true';
+
   return (
     <div className="flex min-h-screen flex-col">
       <Header />
@@ -44,7 +47,9 @@ const Contact = () => {
           <p className="text-xl text-muted-foreground max-w-3xl mx-auto">{content}</p>
         </div>
 
-        {sortedSocialLinks.length > 0 && (
+        {isLoadingSocials ? (
+            <div className="flex justify-center"><Loader2 className="h-6 w-6 animate-spin text-primary" /></div>
+        ) : sortedSocialLinks.length > 0 && (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 max-w-5xl mx-auto mb-16">
             {sortedSocialLinks.map(link => {
               const Icon = icons[link.icon_name as keyof typeof icons] || LinkIcon;
@@ -67,32 +72,40 @@ const Contact = () => {
           </div>
         )}
 
-        {settings.feature_show_contact_map === 'true' && officeLocation && (
+        {showMap && (
             <section className="mt-12">
                 <h2 className="text-3xl font-bold text-primary dark:text-foreground mb-6 text-center">
-                    {officeLocation.name}
+                    Lokasi Kantor Kami
                 </h2>
-                <Card className="overflow-hidden shadow-xl">
-                    <CardContent className="p-0">
-                        {officeLocation.image_url && (
-                            <img src={officeLocation.image_url} alt={`Foto ${officeLocation.name}`} className="w-full h-64 object-cover"/>
-                        )}
-                        {officeLocation.google_maps_embed_url && (
-                            <div className="relative w-full h-[400px] md:h-[500px]">
-                                <iframe src={officeLocation.google_maps_embed_url} width="100%" height="100%" style={{ border: 0 }} allowFullScreen={false} loading="lazy" referrerPolicy="no-referrer-when-downgrade" title={officeLocation.name}></iframe>
-                            </div>
-                        )}
-                        <div className="p-6 space-y-4">
-                            <p className="text-lg font-semibold text-foreground flex items-start"><MapPin className="h-5 w-5 mr-2 mt-1 flex-shrink-0"/>{officeLocation.address}</p>
-                            {officeLocation.description && <p className="text-muted-foreground">{officeLocation.description}</p>}
-                            {officeLocation.google_maps_embed_url && (
-                                <a href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(officeLocation.address)}`} target="_blank" rel="noopener noreferrer">
-                                    <Button variant="outline" className="rounded-lg">Lihat di Google Maps <ExternalLink className="ml-2 h-4 w-4" /></Button>
-                                </a>
+                
+                {isLoadingLocations ? (
+                    <Card className="p-6"><Skeleton className="h-6 w-1/3 mb-4" /><Skeleton className="h-64 w-full" /></Card>
+                ) : officeLocation ? (
+                    <Card className="overflow-hidden shadow-xl">
+                        <CardContent className="p-0">
+                            {officeLocation.image_url && (
+                                <img src={officeLocation.image_url} alt={`Foto ${officeLocation.name}`} className="w-full h-64 object-cover"/>
                             )}
-                        </div>
-                    </CardContent>
-                </Card>
+                            {officeLocation.google_maps_embed_url && (
+                                <div className="relative w-full h-[400px] md:h-[500px]">
+                                    <iframe src={officeLocation.google_maps_embed_url} width="100%" height="100%" style={{ border: 0 }} allowFullScreen={false} loading="lazy" referrerPolicy="no-referrer-when-downgrade" title={officeLocation.name}></iframe>
+                                </div>
+                            )}
+                            <div className="p-6 space-y-4">
+                                <h3 className="text-2xl font-bold text-foreground">{officeLocation.name}</h3>
+                                <p className="text-lg font-semibold text-foreground flex items-start"><MapPin className="h-5 w-5 mr-2 mt-1 flex-shrink-0"/>{officeLocation.address}</p>
+                                {officeLocation.description && <p className="text-muted-foreground">{officeLocation.description}</p>}
+                                {officeLocation.google_maps_embed_url && (
+                                    <a href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(officeLocation.address)}`} target="_blank" rel="noopener noreferrer">
+                                        <Button variant="outline" className="rounded-lg">Lihat di Google Maps <ExternalLink className="ml-2 h-4 w-4" /></Button>
+                                    </a>
+                                )}
+                            </div>
+                        </CardContent>
+                    </Card>
+                ) : (
+                    <p className="text-center text-muted-foreground">Lokasi kantor belum diatur oleh administrator.</p>
+                )}
             </section>
         )}
       </main>
