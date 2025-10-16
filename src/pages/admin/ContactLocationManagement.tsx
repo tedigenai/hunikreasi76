@@ -2,7 +2,7 @@ import React, { useState, useEffect, useMemo } from "react";
 import { Link } from "react-router-dom";
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -11,7 +11,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useSupabaseQuery, useSupabaseMutation } from "@/hooks/use-supabase-data";
 import { OfficeLocation, SocialMediaLink } from "@/types";
-import { MapPin, Image, Trash2, Edit, Share2, Link as LinkIcon, Loader2, HelpCircle } from "lucide-react";
+import { MapPin, Image, Trash2, Edit, Share2, Link as LinkIcon, Loader2, HelpCircle, ExternalLink } from "lucide-react";
 import { icons } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { showError, showLoading, dismissToast, showSuccess } from "@/utils/toast";
@@ -65,11 +65,13 @@ const ContactLocationManagement = () => {
   }, []);
 
   useEffect(() => {
+    // If there is an existing location, load it into the form for editing
     if (locations && locations.length > 0) {
       const locationData = locations[0];
       setLocationForm(locationData);
       setCurrentLocationId(locationData.id);
     } else {
+      // If no location exists, reset to initial state for insertion
       setLocationForm(initialLocationFormState as Omit<OfficeLocation, 'created_at'>);
       setCurrentLocationId(null);
     }
@@ -143,12 +145,25 @@ const ContactLocationManagement = () => {
     }
   };
 
+  const handleEditLocation = (location: OfficeLocation) => {
+    setLocationForm(location);
+    setCurrentLocationId(location.id);
+    setImageFile(null);
+  };
+
   const handleDeleteLocation = () => {
     if (currentLocationId && window.confirm("Apakah Anda yakin ingin menghapus lokasi kantor ini? Ini akan menghapus semua data lokasi.")) {
         locationDelete.mutate({ id: currentLocationId });
+        // Reset form state immediately after deletion attempt
         setCurrentLocationId(null);
         setLocationForm(initialLocationFormState as Omit<OfficeLocation, 'created_at'>);
     }
+  };
+
+  const resetLocationForm = () => {
+    setLocationForm(initialLocationFormState as Omit<OfficeLocation, 'created_at'>);
+    setCurrentLocationId(null);
+    setImageFile(null);
   };
 
   // Handlers for Social Media
@@ -199,57 +214,92 @@ const ContactLocationManagement = () => {
             {/* Office Location Section */}
             <div className="p-4 border rounded-md bg-muted/10">
               <h3 className="text-2xl font-semibold mb-4 border-b pb-2">Lokasi Kantor</h3>
-              {isLoadingLocations ? <p>Memuat data lokasi...</p> : (
-                <form onSubmit={handleLocationSubmit} className="space-y-4">
-                  <h4 className="text-lg font-medium text-muted-foreground">
-                    {isEditingLocation ? "Perbarui Lokasi Kantor Utama" : "Tambahkan Lokasi Kantor Utama"}
-                  </h4>
+              
+              {/* Location Form */}
+              <form onSubmit={handleLocationSubmit} className="space-y-4 mb-6">
+                <h4 className="text-lg font-medium text-muted-foreground">
+                  {isEditingLocation ? "Perbarui Lokasi Kantor Utama" : "Tambahkan Lokasi Kantor Utama"}
+                </h4>
+                
+                {/* Location form fields */}
+                <div className="grid gap-2">
+                  <Label htmlFor="name">Nama Lokasi</Label>
+                  <Input id="name" value={locationForm.name} onChange={handleLocationChange} placeholder="Nama Lokasi" required />
+                </div>
+                <div className="grid gap-2">
+                  <Label htmlFor="address">Alamat Lengkap</Label>
+                  <Textarea id="address" value={locationForm.address} onChange={handleLocationChange} placeholder="Alamat Lengkap" required />
+                </div>
+                <div className="grid gap-2">
+                  <Label htmlFor="google_maps_embed_url">URL Embed Google Maps</Label>
+                  <Input id="google_maps_embed_url" value={locationForm.google_maps_embed_url} onChange={handleLocationChange} placeholder="URL Embed Google Maps" required />
+                  <p className="text-xs text-muted-foreground">Dapatkan URL embed dari Google Maps (Share -&gt; Embed a map).</p>
+                </div>
+                <div className="grid gap-2">
+                  <Label htmlFor="description">Keterangan Tambahan</Label>
+                  <Textarea id="description" value={locationForm.description || ""} onChange={handleLocationChange} placeholder="Keterangan Tambahan" />
+                </div>
+                
+                <div className="grid gap-2">
+                  <Label htmlFor="imageFile"><Image className="h-4 w-4 mr-2 inline"/>Unggah Foto Kantor</Label>
+                  <Input id="imageFile" type="file" accept="image/*" onChange={handleFileChange} />
                   
-                  {/* Location form fields */}
-                  <div className="grid gap-2">
-                    <Label htmlFor="name">Nama Lokasi</Label>
-                    <Input id="name" value={locationForm.name} onChange={handleLocationChange} placeholder="Nama Lokasi" required />
-                  </div>
-                  <div className="grid gap-2">
-                    <Label htmlFor="address">Alamat Lengkap</Label>
-                    <Textarea id="address" value={locationForm.address} onChange={handleLocationChange} placeholder="Alamat Lengkap" required />
-                  </div>
-                  <div className="grid gap-2">
-                    <Label htmlFor="google_maps_embed_url">URL Embed Google Maps</Label>
-                    <Input id="google_maps_embed_url" value={locationForm.google_maps_embed_url} onChange={handleLocationChange} placeholder="URL Embed Google Maps" required />
-                    <p className="text-xs text-muted-foreground">Dapatkan URL embed dari Google Maps (Share -> Embed a map).</p>
-                  </div>
-                  <div className="grid gap-2">
-                    <Label htmlFor="description">Keterangan Tambahan</Label>
-                    <Textarea id="description" value={locationForm.description || ""} onChange={handleLocationChange} placeholder="Keterangan Tambahan" />
-                  </div>
-                  
-                  <div className="grid gap-2">
-                    <Label htmlFor="imageFile"><Image className="h-4 w-4 mr-2 inline"/>Unggah Foto Kantor</Label>
-                    <Input id="imageFile" type="file" accept="image/*" onChange={handleFileChange} />
-                    
-                    {/* Visual feedback for current/new image */}
-                    {(locationForm.image_url && !imageFile) && (
-                        <div className="flex items-center space-x-2 text-sm text-muted-foreground">
-                            <img src={locationForm.image_url} alt="Current Office" className="h-16 w-16 object-cover rounded-md border" />
-                            <span>Foto saat ini akan dipertahankan.</span>
+                  {/* Visual feedback for current/new image */}
+                  {(locationForm.image_url && !imageFile) && (
+                      <div className="flex items-center space-x-2 text-sm text-muted-foreground">
+                          <img src={locationForm.image_url} alt="Current Office" className="h-16 w-16 object-cover rounded-md border" />
+                          <span>Foto saat ini akan dipertahankan.</span>
+                      </div>
+                  )}
+                  {imageFile && <p className="text-sm text-primary">File baru siap diunggah: {imageFile.name}</p>}
+                </div>
+                
+                <div className="flex gap-4 pt-2">
+                  <Button type="submit" disabled={isLocationSubmitting}>
+                    {isLocationSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                    {isEditingLocation ? "Perbarui Lokasi" : "Simpan Lokasi"}
+                  </Button>
+                  {isEditingLocation && (
+                      <Button type="button" variant="outline" onClick={resetLocationForm} disabled={isLocationSubmitting}>
+                          Batal Edit
+                      </Button>
+                  )}
+                </div>
+              </form>
+
+              {/* Display Existing Location */}
+              <h3 className="text-xl font-semibold mt-8 mb-4 border-t pt-4">Lokasi Kantor Saat Ini</h3>
+              {isLoadingLocations ? (
+                <p>Memuat data lokasi...</p>
+              ) : locations && locations.length > 0 ? (
+                <Card className="shadow-lg border-l-4 border-primary">
+                    <CardHeader className="flex flex-row items-center justify-between">
+                        <CardTitle className="text-xl">{locations[0].name}</CardTitle>
+                        <div className="space-x-2">
+                            <Button variant="outline" size="sm" onClick={() => handleEditLocation(locations[0])}>
+                                <Edit className="h-4 w-4 mr-2" /> Edit
+                            </Button>
+                            <Button variant="destructive" size="sm" onClick={handleDeleteLocation}>
+                                <Trash2 className="h-4 w-4" />
+                            </Button>
                         </div>
-                    )}
-                    {imageFile && <p className="text-sm text-primary">File baru siap diunggah: {imageFile.name}</p>}
-                  </div>
-                  
-                  <div className="flex gap-4 pt-2">
-                    <Button type="submit" disabled={isLocationSubmitting}>
-                      {isLocationSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                      {isEditingLocation ? "Perbarui Lokasi" : "Simpan Lokasi"}
-                    </Button>
-                    {isEditingLocation && (
-                        <Button type="button" variant="destructive" onClick={handleDeleteLocation} disabled={isLocationSubmitting}>
-                            <Trash2 className="mr-2 h-4 w-4" /> Hapus Lokasi
-                        </Button>
-                    )}
-                  </div>
-                </form>
+                    </CardHeader>
+                    <CardContent className="space-y-3">
+                        {locations[0].image_url && (
+                            <img src={locations[0].image_url} alt={`Foto ${locations[0].name}`} className="w-full h-48 object-cover rounded-md mb-2"/>
+                        )}
+                        <CardDescription className="flex items-start text-base font-medium text-foreground">
+                            <MapPin className="h-5 w-5 mr-2 mt-1 flex-shrink-0 text-primary"/>
+                            {locations[0].address}
+                        </CardDescription>
+                        {locations[0].description && <p className="text-sm text-muted-foreground">{locations[0].description}</p>}
+                        <a href={locations[0].google_maps_embed_url} target="_blank" rel="noopener noreferrer" className="text-sm text-primary hover:underline flex items-center">
+                            Lihat URL Embed Maps <ExternalLink className="ml-1 h-3 w-3" />
+                        </a>
+                    </CardContent>
+                </Card>
+              ) : (
+                <p className="text-muted-foreground">Belum ada lokasi kantor yang ditambahkan.</p>
               )}
             </div>
 
