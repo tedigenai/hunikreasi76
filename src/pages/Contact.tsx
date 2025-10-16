@@ -36,7 +36,7 @@ const Contact = () => {
     }
   };
 
-  const showMap = settings.feature_show_contact_map === 'true';
+  const showMapFeature = settings.feature_show_contact_map === 'true';
 
   return (
     <div className="flex min-h-screen flex-col">
@@ -47,49 +47,55 @@ const Contact = () => {
           <p className="text-xl text-muted-foreground max-w-3xl mx-auto">{content}</p>
         </div>
 
-        {/* START: Office Location Section (New Position: Above Social Media) */}
-        {showMap && (
-            <section className="mt-12 mb-16">
-                <h2 className="text-3xl font-bold text-primary dark:text-foreground mb-6 text-center">
-                    Lokasi Kantor Kami
-                </h2>
-                
-                {isLoadingLocations ? (
-                    <Card className="p-6"><Skeleton className="h-6 w-1/3 mb-4" /><Skeleton className="h-64 w-full" /></Card>
-                ) : officeLocation ? (
-                    <Card className="overflow-hidden shadow-xl">
-                        <CardContent className="p-0">
-                            {officeLocation.image_url && (
-                                <img src={officeLocation.image_url} alt={`Foto ${officeLocation.name}`} className="w-full h-64 object-cover"/>
-                            )}
-                            {officeLocation.google_maps_embed_url && (
-                                <div className="relative w-full h-[400px] md:h-[500px]">
-                                    <iframe src={officeLocation.google_maps_embed_url} width="100%" height="100%" style={{ border: 0 }} allowFullScreen={false} loading="lazy" referrerPolicy="no-referrer-when-downgrade" title={officeLocation.name}></iframe>
-                                </div>
-                            )}
-                            <div className="p-6 space-y-4">
-                                <h3 className="text-2xl font-bold text-foreground">{officeLocation.name}</h3>
-                                <p className="text-lg font-semibold text-foreground flex items-start"><MapPin className="h-5 w-5 mr-2 mt-1 flex-shrink-0"/>{officeLocation.address}</p>
-                                {officeLocation.description && <p className="text-muted-foreground">{officeLocation.description}</p>}
-                                {officeLocation.google_maps_embed_url && (
-                                    <a href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(officeLocation.address)}`} target="_blank" rel="noopener noreferrer">
-                                        <Button variant="outline" className="rounded-lg">Lihat di Google Maps <ExternalLink className="ml-2 h-4 w-4" /></Button>
-                                    </a>
-                                )}
+        {/* START: Office Location Section */}
+        <section className="mt-12 mb-16">
+            <h2 className="text-3xl font-bold text-primary dark:text-foreground mb-6 text-center">
+                Lokasi Kantor Kami
+            </h2>
+            
+            {isLoadingLocations ? (
+                <Card className="p-6"><Skeleton className="h-6 w-1/3 mb-4" /><Skeleton className="h-64 w-full" /></Card>
+            ) : officeLocation ? (
+                <Card className="overflow-hidden shadow-xl">
+                    <CardContent className="p-0">
+                        {officeLocation.image_url && (
+                            <img src={officeLocation.image_url} alt={`Foto ${officeLocation.name}`} className="w-full h-64 object-cover"/>
+                        )}
+                        
+                        {/* Only show map iframe if the feature is enabled AND the URL exists */}
+                        {showMapFeature && officeLocation.google_maps_embed_url && (
+                            <div className="relative w-full h-[400px] md:h-[500px]">
+                                <iframe src={officeLocation.google_maps_embed_url} width="100%" height="100%" style={{ border: 0 }} allowFullScreen={false} loading="lazy" referrerPolicy="no-referrer-when-downgrade" title={officeLocation.name}></iframe>
                             </div>
-                        </CardContent>
-                    </Card>
-                ) : (
-                    <p className="text-center text-muted-foreground">Lokasi kantor belum diatur oleh administrator.</p>
-                )}
-            </section>
-        )}
+                        )}
+                        
+                        <div className="p-6 space-y-4">
+                            <h3 className="text-2xl font-bold text-foreground">{officeLocation.name}</h3>
+                            <p className="text-lg font-semibold text-foreground flex items-start"><MapPin className="h-5 w-5 mr-2 mt-1 flex-shrink-0"/>{officeLocation.address}</p>
+                            {officeLocation.description && <p className="text-muted-foreground">{officeLocation.description}</p>}
+                            
+                            {/* Only show Google Maps link if the URL exists */}
+                            {officeLocation.google_maps_embed_url && (
+                                <a href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(officeLocation.address)}`} target="_blank" rel="noopener noreferrer">
+                                    <Button variant="outline" className="rounded-lg">Lihat di Google Maps <ExternalLink className="ml-2 h-4 w-4" /></Button>
+                                </a>
+                            )}
+                        </div>
+                    </CardContent>
+                </Card>
+            ) : (
+                <p className="text-center text-muted-foreground">Lokasi kantor belum diatur oleh administrator.</p>
+            )}
+        </section>
         {/* END: Office Location Section */}
 
         {/* START: Social Media Links */}
+        <h2 className="text-3xl font-bold text-primary dark:text-foreground mb-6 text-center">
+            Media Sosial & Kontak Lain
+        </h2>
         {isLoadingSocials ? (
             <div className="flex justify-center"><Loader2 className="h-6 w-6 animate-spin text-primary" /></div>
-        ) : sortedSocialLinks.length > 0 && (
+        ) : sortedSocialLinks.length > 0 ? (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 max-w-5xl mx-auto">
             {sortedSocialLinks.map(link => {
               const Icon = icons[link.icon_name as keyof typeof icons] || LinkIcon;
@@ -110,6 +116,8 @@ const Contact = () => {
               );
             })}
           </div>
+        ) : (
+            <p className="text-center text-muted-foreground">Belum ada tautan media sosial yang ditambahkan.</p>
         )}
         {/* END: Social Media Links */}
       </main>
